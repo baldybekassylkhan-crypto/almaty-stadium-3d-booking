@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b1220" />
+<meta name="mobile-web-app-capable" content="yes" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cellipse cx=%2216%22 cy=%2216%22 rx=%2214%22 ry=%2210%22 fill=%22%234fb3ff%22/%3E%3Cellipse cx=%2216%22 cy=%2216%22 rx=%229%22 ry=%225.5%22 fill=%22%233d9a4a%22/%3E%3C/svg%3E" />
 <title>Almaty Central Stadium — 3D Seat Booking (Concept Demo)</title>
 <meta name="description" content="Unofficial concept demo: pick a stand, sector and seat at Almaty Central Stadium in 3D and see the pitch from your seat. No tickets are sold." />
@@ -220,6 +222,44 @@
     .seatHud .btn{padding:12px 14px}
     .cols{grid-template-columns:1fr}
   }
+  /* ---------- Touch + phone ---------- */
+  *{-webkit-tap-highlight-color:transparent}
+  canvas#scene{touch-action:none}
+  button,.panel,.seatHud,.topbar,.hint{-webkit-user-select:none;user-select:none}
+  .grab{display:none}
+  .disclaimer .short{display:none}
+  @media (max-width:720px){ .disclaimer .long{display:none} .disclaimer .short{display:inline} }
+  @media (max-width:720px){
+    .topbar{top:max(10px, env(safe-area-inset-top));left:max(10px, env(safe-area-inset-left));right:max(10px, env(safe-area-inset-right))}
+    .tod button{width:42px;height:40px} .tod .thumb{width:42px;height:40px}
+    .panel{height:min(54dvh, 540px);bottom:calc(8px + env(safe-area-inset-bottom));padding:8px 18px 18px;transition:height .45s var(--ease),transform .5s var(--ease),opacity .3s;overscroll-behavior:contain}
+    .panel.collapsed{height:158px;overflow:hidden}
+    .grab{display:flex;width:100%;height:26px;margin:0 0 4px;align-items:center;justify-content:center}
+    .grab i{width:42px;height:5px;border-radius:3px;background:rgba(255,255,255,.38)}
+    .panel h2{font-size:20px}
+    .card{padding:14px 14px 14px 10px}
+    .sec{padding:12px 4px 10px} .sec b{font-size:16px}
+    .iconbtn{width:40px;height:40px}
+    .btn{padding:14px 18px}
+    .back{padding:8px 10px 8px 6px}
+    .lookchip{top:calc(var(--top-h, 76px) + 30px);bottom:auto;white-space:nowrap}
+    .seatHud{bottom:calc(10px + env(safe-area-inset-bottom))}
+    input{font-size:16px}
+    .modal{padding:0 0 env(safe-area-inset-bottom);align-items:flex-end}
+    .sheet{width:100%;max-height:calc(100dvh - var(--top-h, 76px) - 10px);padding:20px 18px 22px}
+    .tickets{grid-template-columns:1fr}
+    .ticket .r{width:104px}
+  }
+  @media (max-width:380px){
+    .match{gap:9px;padding:9px 12px 9px 9px} .crest{width:34px;height:34px}
+    .teams{font-size:14px} .meta{font-size:11px}
+    .tod button,.tod .thumb{width:38px}
+  }
+  @media (max-height:520px) and (orientation:landscape){
+    .match .eyebrow,.disclaimer{display:none}
+    .panel{width:320px;padding:16px}
+    .seatHud{bottom:8px}
+  }
 </style>
 <script type="importmap">
 { "imports": {
@@ -244,7 +284,7 @@
 <div class="hint glass chip" id="hint" data-glass="bar"></div>
 <div class="lookchip glass chip" id="eyebadge" data-glass="bar"></div>
 <div class="seatHud glass" id="seatHud" data-glass="bar"></div>
-<p class="disclaimer">Unofficial concept demo · not affiliated with FC Kairat, FC Astana or Almaty Central Stadium · no tickets are sold</p>
+<p class="disclaimer"><span class="long">Unofficial concept demo · not affiliated with FC Kairat, FC Astana or Almaty Central Stadium · no tickets are sold</span><span class="short">Unofficial demo · not affiliated · no tickets sold</span></p>
 <div class="modal" id="modal"><div class="sheet glass" id="sheet" data-glass="sheet"></div></div>
 
 <script type="module">
@@ -310,17 +350,34 @@ document.getElementById('tod').innerHTML = `<i class="thumb" aria-hidden="true" 
   const setTop = () => document.documentElement.style.setProperty('--top-h', Math.ceil(tb.getBoundingClientRect().bottom) + 'px');
   new ResizeObserver(setTop).observe(tb); addEventListener('resize', setTop); setTop();
 }
-document.getElementById('eyebadge').innerHTML = `${icon('move', 15)}<span><b>Drag</b> to look around · <b>scroll</b> to zoom</span>`;
+document.getElementById('eyebadge').innerHTML = matchMedia('(pointer: coarse)').matches ? `${icon('move', 15)}<span><b>Drag</b> to look · <b>pinch</b> to zoom</span>` : `${icon('move', 15)}<span><b>Drag</b> to look around · <b>scroll</b> to zoom</span>`;
+
+/* ------------------------------------------------------------------ *
+ *  Quality tiers. Phones (coarse pointer or small screen) get a lighter
+ *  tier; ?quality=low|high forces one. Resolution then adapts to the
+ *  measured frame time so the scene stays smooth.
+ * ------------------------------------------------------------------ */
+const QP = new URLSearchParams(location.search).get('quality');
+const IS_PHONE = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 600;
+const LOW = QP ? QP === 'low' : IS_PHONE;
+const Q = {
+  low: LOW,
+  pr: Math.min(devicePixelRatio, LOW ? 1.35 : 1.75), prMin: LOW ? .7 : 1,
+  aa: !LOW || devicePixelRatio < 2,
+  shadow: LOW ? 1024 : 4096, spotShadows: !LOW, cityShadow: !LOW, bloomDay: !LOW,
+  pitch: LOW ? 1024 : 2048, crowdLite: LOW, playerLite: LOW, mountainSeg: LOW ? [80, 130] : [160, 260],
+  blurDiv: LOW ? 4 : 2, adaptive: QP !== 'high' && QP !== 'low',
+};
 
 /* ------------------------------------------------------------------ *
  *  Renderer / scene
  * ------------------------------------------------------------------ */
 const canvas = document.getElementById('scene');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: Q.aa, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Q.pr);
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = Q.low ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 
@@ -355,6 +412,13 @@ const moon = new THREE.Mesh(new THREE.SphereGeometry(70, 24, 16), new THREE.Mesh
 moon.visible = false; scene.add(moon);
 
 const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 20000);
+// keep the horizontal view wide enough in portrait: convert a landscape vertical FOV to the current aspect
+function fitFov(v) {
+  const a = innerWidth / innerHeight; if (a >= 1.2) return v;
+  const h = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(v) / 2) * 1.2);
+  return Math.min(88, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(h / 2) / a)));
+}
+camera.fov = fitFov(45);
 camera.position.set(190, 150, 210);
 const controls = new OrbitControls(camera, canvas);
 controls.target.set(0, 4, 0);
@@ -367,7 +431,7 @@ const hemi = new THREE.HemisphereLight(0xcfe3ff, 0x6b5a45, 1.1); scene.add(hemi)
 const sun = new THREE.DirectionalLight(0xffe0b5, 2.6);
 sun.position.set(-160, 190, 140);
 sun.castShadow = true;
-sun.shadow.mapSize.set(4096, 4096);
+sun.shadow.mapSize.set(Q.shadow, Q.shadow);
 Object.assign(sun.shadow.camera, { left: -150, right: 150, top: 150, bottom: -150, near: 10, far: 900 });
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.4;
 scene.add(sun); scene.add(sun.target);
@@ -486,7 +550,7 @@ class LiquidGlassPass extends Pass {
     });
     this.quad = new FullScreenQuad(this.blur);
   }
-  setSize(w, h) { const hw = Math.max(1, w >> 1), hh = Math.max(1, h >> 1); this.rtA.setSize(hw, hh); this.rtB.setSize(hw, hh); this.half = [hw, hh]; }
+  setSize(w, h) { const hw = Math.max(1, Math.round(w / Q.blurDiv)), hh = Math.max(1, Math.round(h / Q.blurDiv)); this.rtA.setSize(hw, hh); this.rtB.setSize(hw, hh); this.half = [hw, hh]; }
   render(renderer, writeBuffer, readBuffer) {
     const [hw, hh] = this.half || [1, 1], u = this.blur.uniforms;
     this.quad.material = this.blur;
@@ -682,7 +746,7 @@ const steel = new THREE.MeshStandardMaterial({ color: 0xaeb4bb, roughness: .5, m
  *  Pitch, blue athletics track, ground
  * ------------------------------------------------------------------ */
 function pitchTexture() {
-  const W = 2048, H = 1352, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const W = Q.pitch, H = Math.round(Q.pitch * .66), c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d'), s = W / 112;
   const X = m => (m + 56) * s, Y = m => (m + 37) * s;
   g.fillStyle = '#3a8a36'; g.fillRect(0, 0, W, H);
@@ -1042,7 +1106,7 @@ function realColor(s) {
     dummy.scale.set(14 + rnd() * 10, h, 14 + rnd() * 10); dummy.updateMatrix();
     city.setMatrixAt(i, dummy.matrix); city.setColorAt(i, palette[Math.floor(rnd() * palette.length)]);
   });
-  city.castShadow = true; city.receiveShadow = true; scene.add(city);
+  city.castShadow = Q.cityShadow; city.receiveShadow = true; scene.add(city);
 
   const cone = new THREE.ConeGeometry(2.6, 8, 7); cone.translate(0, 6, 0);
   const trunk = new THREE.CylinderGeometry(.35, .45, 2.5, 5); trunk.translate(0, 1.25, 0);
@@ -1058,7 +1122,7 @@ function realColor(s) {
   trees.castShadow = true; scene.add(trees);
 
   // Mountains to the south (-x)
-  const mg = new THREE.PlaneGeometry(2200, 7000, 160, 260); mg.rotateX(-Math.PI / 2); mg.translate(-2200, 0, 0);
+  const mg = new THREE.PlaneGeometry(2200, 7000, Q.mountainSeg[0], Q.mountainSeg[1]); mg.rotateX(-Math.PI / 2); mg.translate(-2200, 0, 0);
   const pos = mg.attributes.position, cols = [];
   const snow = new THREE.Color('#f4f7fb'), rock = new THREE.Color('#6f7c8f'), foot = new THREE.Color('#566b4c');
   for (let i = 0; i < pos.count; i++) {
@@ -1144,6 +1208,7 @@ function numberTex(n, color) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 function makePlayer(kit, number, isGK = false) {
+  const FINE = !Q.playerLite;   // phones skip the small facial and kit details
   const root = new THREE.Group();
   const add = (parent, geo, m, shadow = false) => { const o = new THREE.Mesh(geo, m); o.castShadow = shadow; parent.add(o); return o; };
   const skinHex = SKIN[Math.floor(rnd() * SKIN.length)];
@@ -1153,25 +1218,25 @@ function makePlayer(kit, number, isGK = false) {
   const boots = mat(bootCol, .35), sole = mat(bootCol === 0x111111 ? 0xfec50c : 0x1a1a1a, .5);
   const hips = new THREE.Group(); hips.position.y = .95; root.add(hips);
   add(hips, PG.shorts, shorts, true);
-  for (const sd of [-1, 1]) { const st = add(hips, PG.shortStripe, trim); st.position.x = sd * .198; }
+  if (FINE) for (const sd of [-1, 1]) { const st = add(hips, PG.shortStripe, trim); st.position.x = sd * .198; }
   const legs = [-1, 1].map(sd => {
     const thigh = new THREE.Group(); thigh.position.set(sd * .095, -.08, 0); hips.add(thigh);
     add(thigh, PG.thigh, skin, true);
     const knee = new THREE.Group(); knee.position.y = -.44; thigh.add(knee);
-    add(knee, PG.knee, skin);
-    add(knee, PG.shin, skin, true); add(knee, PG.sock, socks); add(knee, PG.sockTop, trim); add(knee, PG.guard, socks);
+    if (FINE) add(knee, PG.knee, skin);
+    add(knee, PG.shin, skin, true); add(knee, PG.sock, socks); if (FINE) { add(knee, PG.sockTop, trim); add(knee, PG.guard, socks); }
     const ankle = new THREE.Group(); ankle.position.y = -.41; knee.add(ankle);
-    add(ankle, PG.boot, boots, true); add(ankle, PG.sole, sole);
+    add(ankle, PG.boot, boots, true); if (FINE) add(ankle, PG.sole, sole);
     return { thigh, knee, ankle };
   });
   const torso = new THREE.Group(); hips.add(torso);
   const body = add(torso, PG.torso, shirt, true); body.scale.set(1.12, 1, .72);
-  add(torso, PG.collar, trim);
+  if (FINE) add(torso, PG.collar, trim);
   add(torso, PG.neck, skin);
-  const crest = add(torso, PG.crest, trim); crest.position.set(-.075, .43, .142);
+  if (FINE) { const crest = add(torso, PG.crest, trim); crest.position.set(-.075, .43, .142); }
   const head = new THREE.Group(); torso.add(head);
-  add(head, PG.skull, skin, true); add(head, PG.jaw, skin); add(head, PG.nose, skin); add(head, PG.mouth, mat(0x7a3b30, .6));
-  for (const sd of [-1, 1]) {
+  add(head, PG.skull, skin, true); if (FINE) { add(head, PG.jaw, skin); add(head, PG.nose, skin); add(head, PG.mouth, mat(0x7a3b30, .6)); }
+  if (FINE) for (const sd of [-1, 1]) {
     const ear = add(head, PG.ear, skin); ear.position.set(sd * .098, .78, -.005);
     const eye = add(head, PG.eye, dark); eye.position.set(sd * .035, .796, .1);
     const brow = add(head, PG.brow, hairM); brow.position.set(sd * .036, .818, .104); brow.rotation.z = sd * -.1;
@@ -1182,13 +1247,13 @@ function makePlayer(kit, number, isGK = false) {
   else if (style === 2) add(head, PG.hairLong, hairM);
   else if (style === 3) add(head, PG.hairCrop, mat(skinHex === 0xeab794 || skinHex === 0xe2a882 ? 0x5a4636 : 0x1b1512, .95)).scale.set(.97, .96, .97);
   else { add(head, PG.hairLong, hairM); add(head, PG.bun, hairM); }
-  { const b = rnd(); if (b < .2) add(head, PG.beard, hairM); else if (b < .4) add(head, PG.stubble, mat(0x3a2c24, .95)); }
+  if (FINE) { const b = rnd(); if (b < .2) add(head, PG.beard, hairM); else if (b < .4) add(head, PG.stubble, mat(0x3a2c24, .95)); }
   const arms = [-1, 1].map(sd => {
     const sh = new THREE.Group(); sh.position.set(sd * .215, .5, 0); sh.rotation.z = sd * .14; torso.add(sh);
-    add(sh, PG.shoulder, shirt);
+    if (FINE) add(sh, PG.shoulder, shirt);
     add(sh, PG.upperArm, skin);
     const slv = add(sh, isGK ? PG.upperArm : PG.sleeve, shirt, true); if (isGK) slv.scale.setScalar(1.12);
-    if (!isGK) add(sh, PG.cuff, trim);
+    if (!isGK && FINE) add(sh, PG.cuff, trim);
     const el = new THREE.Group(); el.position.y = -.25; sh.add(el);
     const fa = add(el, PG.forearm, isGK ? shirt : skin); if (isGK) fa.scale.setScalar(1.1);
     add(el, isGK ? PG.glove : PG.hand, isGK ? mat(0xf4f4f4, .6) : skin);
@@ -1197,7 +1262,7 @@ function makePlayer(kit, number, isGK = false) {
   if (number && kit.num) {
     const m = new THREE.MeshStandardMaterial({ map: numberTex(number, kit.num), transparent: true, roughness: .6 });
     const back = new THREE.Mesh(PG.numPlane, m); back.position.set(0, .3, -.148); back.rotation.y = Math.PI; torso.add(back);
-    const front = new THREE.Mesh(PG.numPlane, m); front.scale.setScalar(.42); front.position.set(.075, .43, .142); torso.add(front);
+    if (FINE) { const front = new THREE.Mesh(PG.numPlane, m); front.scale.setScalar(.42); front.position.set(.075, .43, .142); torso.add(front); }
   }
   root.scale.setScalar(.95 + rnd() * .11);
   return { root, hips, torso, head, legs, arms };
@@ -1429,15 +1494,24 @@ const crowd = (() => {
     im.receiveShadow = true; im.frustumCulled = false; scene.add(im); return im;
   };
   const cloth = cheerMat({ roughness: .85 }), skinM = cheerMat({ roughness: .6 }), hairM = cheerMat({ roughness: .9 });
-  build(legsGeo, cloth, () => true, () => trousers[Math.floor(rnd() * trousers.length)]);
-  build(shoesGeo, cloth, () => true, () => shoes[Math.floor(rnd() * shoes.length)]);
-  build(torsoGeo, cloth, () => true, f => f.shirt);
-  build(armsDownGeo, cloth, f => !f.armsUp, f => f.shirt);
-  build(armsUpGeo, cloth, f => f.armsUp, f => f.shirt);
-  build(headGeo, skinM, () => true, () => skins[Math.floor(rnd() * skins.length)]);
-  build(hairGeo, hairM, f => !f.cap, () => hairs[Math.floor(rnd() * hairs.length)]);
-  build(capGeo, cloth, f => f.cap, () => capCols[Math.floor(rnd() * capCols.length)]);
-  build(scarfGeo, cheerMat({ map: scarfTex, roughness: .9 }), f => f.scarf, null);
+  if (Q.crowdLite) {
+    // merged parts: legs+shoes, torso+arms (two poses), head, hair-or-cap
+    build(mergeGeometries([legsGeo, shoesGeo]), cloth, () => true, () => trousers[Math.floor(rnd() * trousers.length)]);
+    build(mergeGeometries([torsoGeo.clone(), armsDownGeo]), cloth, f => !f.armsUp, f => f.shirt);
+    build(mergeGeometries([torsoGeo.clone(), armsUpGeo]), cloth, f => f.armsUp, f => f.shirt);
+    build(headGeo, skinM, () => true, () => skins[Math.floor(rnd() * skins.length)]);
+    build(hairGeo, hairM, () => true, f => f.cap ? capCols[Math.floor(rnd() * capCols.length)] : hairs[Math.floor(rnd() * hairs.length)]);
+  } else {
+    build(legsGeo, cloth, () => true, () => trousers[Math.floor(rnd() * trousers.length)]);
+    build(shoesGeo, cloth, () => true, () => shoes[Math.floor(rnd() * shoes.length)]);
+    build(torsoGeo, cloth, () => true, f => f.shirt);
+    build(armsDownGeo, cloth, f => !f.armsUp, f => f.shirt);
+    build(armsUpGeo, cloth, f => f.armsUp, f => f.shirt);
+    build(headGeo, skinM, () => true, () => skins[Math.floor(rnd() * skins.length)]);
+    build(hairGeo, hairM, f => !f.cap, () => hairs[Math.floor(rnd() * hairs.length)]);
+    build(capGeo, cloth, f => f.cap, () => capCols[Math.floor(rnd() * capCols.length)]);
+    build(scarfGeo, cheerMat({ map: scarfTex, roughness: .9 }), f => f.scarf, null);
+  }
   return { sold, fans };
 })();
 
@@ -1477,8 +1551,8 @@ const VIEWS = {
   overview: () => [new THREE.Vector3(190, 150, 210), new THREE.Vector3(0, 4, 0)],
   ring: ring => { const st = RINGS[ring], u = (st.u0 + st.u1) / 2, p = P(u, 12), far = ring < 2 ? 125 : 150; return [new THREE.Vector3(p.x - p.nx * far, 62, p.z - p.nz * far), new THREE.Vector3(p.x * .7, 4, p.z * .7)]; },
   sector: sec => {
-    const p = P(sec.uMid, 12), c = new THREE.Vector3(p.x, 6.5, p.z), back = 30;
-    return [new THREE.Vector3(p.x - p.nx * back, 19, p.z - p.nz * back), c];
+    const p = P(sec.uMid, 12), c = new THREE.Vector3(p.x, 6.5, p.z), portrait = innerWidth < innerHeight, back = portrait ? 19 : 30;
+    return [new THREE.Vector3(p.x - p.nx * back, portrait ? 14 : 19, p.z - p.nz * back), c];
   },
 };
 
@@ -1508,9 +1582,12 @@ function ringStats(id) {
 function renderPanel() {
   renderSteps();
   panel.classList.toggle('hidden', state.step === 'view' || state.step === 'pay');
+  const stepChanged = state.step !== state.lastPanelStep;
+  if (stepChanged) { state.sheetCollapsed = state.step === 'seat'; state.lastPanelStep = state.step; }
+  panel.classList.toggle('collapsed', !!state.sheetCollapsed);
   if (state.step === 'ring') {
     panel.innerHTML = `<span class="eyebrow">Step 1 of 4</span><h2>Choose a stand</h2>
-      <p class="sub">One open oval bowl around the athletics track. Hover a stand to see it in the stadium.</p>
+      <p class="sub">One open oval bowl around the athletics track. ${IS_PHONE ? 'Tap a stand below or in the stadium.' : 'Hover a stand to see it in the stadium.'}</p>
       ${[0, 1, 2, 3].map(id => { const s = ringStats(id), col = CATS[sectors.find(x => x.ring === id && x.price === s.min).cat].color; return `
       <button class="card" data-ring="${id}">
         <i class="stripe" style="background:${col}"></i>
@@ -1526,7 +1603,7 @@ function renderPanel() {
     const ss = sectors.filter(s => s.ring === state.ring);
     panel.innerHTML = `<button class="back" data-go="ring">${icon('back', 16)}All stands</button>
       <span class="eyebrow">Step 2 of 4</span><h2>${RINGS[state.ring].name}</h2>
-      <p class="sub">Pick a sector here or click it in the stadium.</p>
+      <p class="sub">Pick a sector here or ${IS_PHONE ? 'tap' : 'click'} it in the stadium.</p>
       <div class="legend">${ringStats(state.ring).cats.map(k => CATS[k]).map(c => `<span><i class="dot" style="background:${c.color}"></i>${c.name}<b class="tabnum">${fmt(c.price)}</b></span>`).join('')}</div>
       <div class="section-t"><span>Sectors</span><span>${ss.length}</span></div>
       <div class="grid" style="grid-template-columns:repeat(${ss.length > 12 ? 5 : 4},1fr)">${ss.map(s => `<button class="sec ${state.hover === s ? 'hl' : ''}" data-sector="${s.id}">
@@ -1536,7 +1613,7 @@ function renderPanel() {
     const s = state.sector, sub = state.cart.reduce((a, t) => a + t.price, 0);
     panel.innerHTML = `<button class="back" data-go="sector">${icon('back', 16)}${RINGS[s.ring].name}</button>
       <span class="eyebrow">Step 3 of 4</span><h2>Sector ${s.name}</h2>
-      <p class="sub">${CATS[s.cat].name}${s.ring === 0 ? ', under the canopy' : ''}. Click any free seat to sit there and see the pitch.</p>
+      <p class="sub">${CATS[s.cat].name}${s.ring === 0 ? ', under the canopy' : ''}. ${IS_PHONE ? 'Tap' : 'Click'} any free seat to sit there and see the pitch.</p>
       <div class="stats3"><div><small>Price</small><b class="tabnum">${fmt(s.price)}</b></div><div><small>Free</small><b class="tabnum">${s.available}</b></div><div><small>Rows</small><b class="tabnum">1–${TOTAL_ROWS}</b></div></div>
       <div class="legend" style="margin-top:8px"><span><i class="dot" style="background:${CATS[s.cat].color}"></i>Free</span><span><i class="dot" style="background:#fff"></i>Yours</span><span><i class="dot" style="background:#3a404b"></i>Taken</span></div>
       <div class="section-t"><span>Your tickets</span><span class="tabnum">${state.cart.length} / ${MAX_SEATS}</span></div>
@@ -1544,11 +1621,13 @@ function renderPanel() {
         <div class="tk">${icon('ticket', 18)}<div class="grow"><b>Row ${t.row} · Seat ${t.num}</b><small>Sector ${sectors[t.sector].name} · ${fmt(t.price)}</small></div>
         <button class="iconbtn" data-view="${t.i}" title="View from this seat" aria-label="View from this seat">${icon('eye', 16)}</button>
         <button class="iconbtn" data-remove="${t.i}" title="Remove" aria-label="Remove">${icon('x', 16)}</button></div>`).join('')}</div>`
-        : `<div class="empty">${icon('cursor', 16)}Click a seat in the stadium</div>`}
+        : `<div class="empty">${icon('cursor', 16)}${IS_PHONE ? 'Tap' : 'Click'} a seat in the stadium</div>`}
       <div class="total"><span>Total</span><b class="tabnum">${fmt(sub)}</b></div>
       <button class="btn gold" data-glass="gold" data-action="checkout" ${state.cart.length ? '' : 'disabled'}>${icon('ticket', 18)}Checkout</button>
       <p class="note">${icon('info', 14)}<span>Limit of ${MAX_SEATS} tickets per person, as set by the club.</span></p>`;
   }
+  if (stepChanged) panel.scrollTop = 0;
+  panel.insertAdjacentHTML('afterbegin', `<button class="grab" data-action="sheet" aria-label="${state.sheetCollapsed ? 'Expand' : 'Collapse'} panel"><i></i></button>`);
   renderHud();
 }
 function renderHud() {
@@ -1616,7 +1695,7 @@ function paintSectorsMeshes() {
  * ------------------------------------------------------------------ */
 function go(step, arg) {
   const prevStep = state.step;
-  if (lookMode && step !== 'view' && step !== 'pay') { startTargetOverride = currentTarget().clone(); lookMode = false; camera.fov = 45; camera.updateProjectionMatrix(); }
+  if (lookMode && step !== 'view' && step !== 'pay') { startTargetOverride = currentTarget().clone(); lookMode = false; camera.fov = fitFov(45); camera.updateProjectionMatrix(); }
   state.hover = null; state.hoverSeat = null; tooltip.style.display = 'none';
   if (step === 'ring') { state.step = 'ring'; state.ring = null; flyTo(...VIEWS.overview()); }
   else if (step === 'sector') {
@@ -1640,7 +1719,7 @@ function enterSeatView(s) {
   const tgt = new THREE.Vector3(lerp(0, ballPos.x, .3), 0, lerp(0, ballPos.y, .3));
   const dir = tgt.clone().sub(eye).normalize();
   look.pos.copy(eye); look.baseYaw = Math.atan2(dir.x, dir.z); look.basePitch = Math.asin(dir.y); look.yaw = 0; look.pitch = 0;
-  lookMode = true; camera.fov = 55; camera.updateProjectionMatrix();
+  lookMode = true; camera.fov = fitFov(55); camera.updateProjectionMatrix();
   flyTo(eye, eye.clone().add(dir.clone().multiplyScalar(30)), 1.9, () => renderHud());
   renderHud();
 }
@@ -1667,19 +1746,38 @@ function buildPickMesh(sec) {
 function setMouse(e) { mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(mouse, camera); }
 function pickSector() { const h = ray.intersectObjects(sectorMeshes, false)[0]; return h ? h.object.userData.sector : null; }
 function pickSeat() { if (!pickMesh) return null; const h = ray.intersectObject(pickMesh, false)[0]; return h ? pickMap[h.instanceId] : null; }
+// forgiving pick for fingers: the free seat closest to the tap ray, within tol metres
+const _sv = new THREE.Vector3();
+function pickFreeSeat(tol) {
+  let best = null, bd = tol * tol;
+  for (const s of pickMap) { if (s.sold) continue; const d = ray.ray.distanceSqToPoint(_sv.set(s.x, s.y + .5, s.z)); if (d < bd) { bd = d; best = s; } }
+  return best;
+}
 function showTip(e, html) { tooltip.innerHTML = html; tooltip.style.display = 'block'; tooltip.style.left = e.clientX + 'px'; tooltip.style.top = e.clientY + 'px'; }
 
 let down = null;
-canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, yaw: look.yaw, pitch: look.pitch }; if (lookMode) canvas.setPointerCapture(e.pointerId); });
+const touches = new Map(); let pinch = null;
+canvas.addEventListener('pointerdown', e => {
+  touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (touches.size === 2) {   // second finger: pinch to zoom (seat view), cancel the tap/drag
+    const [a, b] = [...touches.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), fov: camera.fov }; down = null; return;
+  }
+  down = { x: e.clientX, y: e.clientY, yaw: look.yaw, pitch: look.pitch, touch: e.pointerType === 'touch' };
+  if (lookMode) canvas.setPointerCapture(e.pointerId);
+});
+const endTouch = e => { touches.delete(e.pointerId); if (touches.size < 2) pinch = null; };
+addEventListener('pointercancel', e => { endTouch(e); down = null; });
 addEventListener('pointerup', e => {
-  if (!down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y); down = null;
-  if (moved > 5 || flight || e.target !== canvas) return;
+  endTouch(e);
+  if (!down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), wasTouch = down.touch; down = null;
+  if (wasTouch) tooltip.style.display = 'none';
+  if (moved > (wasTouch ? 14 : 5) || flight || e.target !== canvas) return;
   setMouse(e);
   if (state.step === 'ring') { const s = pickSector(); if (s) go('sector', s.ring); }
   else if (state.step === 'sector') { const s = pickSector(); if (s) { if (s.ring === state.ring) go('seat', s); else go('sector', s.ring); } }
   else if (state.step === 'seat') {
-    const seat = pickSeat();
-    if (seat && !seat.sold) {
+    const hit = pickSeat(), seat = hit && !hit.sold ? hit : pickFreeSeat(wasTouch || IS_PHONE ? 1.4 : .6);
+    if (seat) {
       if (!state.cart.includes(seat) && state.cart.length < MAX_SEATS) state.cart.push(seat);
       else if (!state.cart.includes(seat)) flashNote(`Max ${MAX_SEATS} tickets per person — previewing the view only`);
       go('view', seat);
@@ -1688,6 +1786,12 @@ addEventListener('pointerup', e => {
   }
 });
 canvas.addEventListener('pointermove', e => {
+  if (touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && touches.size === 2) {
+    if (lookMode && !flight) { const [a, b] = [...touches.values()]; camera.fov = THREE.MathUtils.clamp(pinch.fov * pinch.d / Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), 18, fitFov(75)); camera.updateProjectionMatrix(); }
+    return;
+  }
+  if (e.pointerType === 'touch' && !lookMode) return;   // no hover states on touch screens
   if (lookMode && !flight) {
     if (down) { look.yaw = down.yaw - (e.clientX - down.x) * .0035; look.pitch = down.pitch + (e.clientY - down.y) * .0035; look.yaw = THREE.MathUtils.clamp(look.yaw, -1.4, 1.4); }
     return;
@@ -1716,7 +1820,7 @@ canvas.addEventListener('pointermove', e => {
 canvas.addEventListener('pointerleave', () => { tooltip.style.display = 'none'; });
 canvas.addEventListener('wheel', e => {
   if (!lookMode || flight) return;
-  camera.fov = THREE.MathUtils.clamp(camera.fov + e.deltaY * .03, 22, 75); camera.updateProjectionMatrix();
+  camera.fov = THREE.MathUtils.clamp(camera.fov + e.deltaY * .03, 18, fitFov(75)); camera.updateProjectionMatrix();
 }, { passive: true });
 
 function toggleSeat(seat) {
@@ -1740,6 +1844,7 @@ function onUi(e) {
   else if (d.add !== undefined) { toggleSeat(seats[+d.add]); }
   else if (d.action === 'seatview') go('view');
   else if (d.action === 'checkout') openCheckout();
+  else if (d.action === 'sheet') { state.sheetCollapsed = !state.sheetCollapsed; renderPanel(); }
 }
 panel.addEventListener('click', onUi); hud.addEventListener('click', onUi);
 panel.addEventListener('mouseover', e => {
@@ -1756,7 +1861,7 @@ const modal = document.getElementById('modal'), sheet = document.getElementById(
 function snapshotFrom(seat) {
   const saved = { p: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov, a: camera.aspect };
   const eye = new THREE.Vector3(seat.x - seat.nx * .05, seat.y + 1.18, seat.z - seat.nz * .05);
-  camera.position.copy(eye); camera.lookAt(0, 0, 0); camera.fov = 55; camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  camera.position.copy(eye); camera.lookAt(0, 0, 0); camera.fov = fitFov(55); camera.aspect = innerWidth / innerHeight; camera.clearViewOffset(); camera.updateProjectionMatrix();
   glassPass.enabled = false; composer.render(); composer.render(); glassPass.enabled = true;
   const url = renderer.domElement.toDataURL('image/jpeg', .82);
   camera.position.copy(saved.p); camera.quaternion.copy(saved.q); camera.fov = saved.fov; camera.updateProjectionMatrix();
@@ -1847,13 +1952,13 @@ function setTime(mode) {
   hemi.color.set(c.hemi[0]); hemi.groundColor.set(c.hemi[1]); hemi.intensity = c.hemi[2];
   scene.fog.color.set(c.fog[0]); scene.fog.near = c.fog[1]; scene.fog.far = c.fog[2];
   renderer.toneMappingExposure = c.exp;
-  bloom.strength = c.bloom[0]; bloom.radius = c.bloom[1]; bloom.threshold = c.bloom[2];
+  bloom.strength = c.bloom[0]; bloom.radius = c.bloom[1]; bloom.threshold = c.bloom[2]; bloom.enabled = Q.bloomDay || mode !== 'day';
   // image-based lighting from the current sky
   envSky.visible = !isNight; envScene.background = isNight ? new THREE.Color(0x141c2c) : null;
   const rt = pmrem.fromScene(envScene, .04); if (envRT) envRT.dispose(); envRT = rt;
   scene.environment = envRT.texture; scene.environmentIntensity = c.env;
   // floodlights, beams, lamps, windows
-  NIGHT.spots.forEach((sp, i) => { sp.intensity = FLOOD_I * c.flood; sp.castShadow = isNight && i < 4; });
+  NIGHT.spots.forEach((sp, i) => { sp.intensity = FLOOD_I * c.flood; sp.castShadow = isNight && i < 4 && Q.spotShadows; });
   NIGHT.cones.forEach(cn => { cn.visible = isNight; });
   NIGHT.lamps.forEach(m => m.color.setScalar(c.flood ? 1 + 6 * c.flood : 1));
   NIGHT.glow.forEach(m => m.color.copy(c.night ? new THREE.Color(1, .82, .55).multiplyScalar(1 + 4 * c.night) : new THREE.Color(0x777066)));
@@ -1880,11 +1985,42 @@ function tick() {
   if (NIGHT.cones[0] && NIGHT.cones[0].visible !== beams) NIGHT.cones.forEach(c => { c.visible = beams; });
   const wantPick = (state.step === 'seat') ? state.sector : null;
   if (wantPick !== activeSeatSector) buildPickMesh(wantPick);
+  updateViewOffset(dt);
+  adaptResolution(raw);
   updateGlass();
   composer.render();
   requestAnimationFrame(tick);
 }
-addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); });
+// On phones the panel is a bottom sheet: shift the projection so the stadium sits in the visible area above it.
+let viewOff = 0;
+function updateViewOffset(dt) {
+  const phone = innerWidth <= 720, r = panel.getBoundingClientRect();
+  const target = phone && !panel.classList.contains('hidden') && !lookMode ? Math.max(0, innerHeight - r.top) * .5 : 0;
+  viewOff = lerp(viewOff, target, 1 - Math.exp(-dt * 8));
+  if (viewOff > .5) camera.setViewOffset(innerWidth, innerHeight, 0, viewOff, innerWidth, innerHeight);
+  else if (camera.view && camera.view.enabled) camera.clearViewOffset();
+}
+// Dynamic resolution: lower the pixel ratio when frames are slow, raise it again when there is headroom.
+let perf = { acc: 0, n: 0, t: 0, warm: 0 }, curPR = Q.pr;
+function adaptResolution(raw) {
+  if (!Q.adaptive || document.hidden || raw > .5) return;
+  if ((perf.warm += raw) < 3) return;          // let loading settle first
+  perf.acc += raw; perf.n++; perf.t += raw; if (perf.t < 1.2) return;
+  const ms = perf.acc / perf.n * 1000; perf.acc = perf.n = perf.t = 0;
+  let np = curPR;
+  if (ms > 26 && curPR > Q.prMin) np = Math.max(Q.prMin, +(curPR - .15).toFixed(2));
+  else if (ms < 14 && curPR < Q.pr) np = Math.min(Q.pr, +(curPR + .1).toFixed(2));
+  if (np !== curPR) { curPR = np; renderer.setPixelRatio(np); composer.setPixelRatio(np); onResize(); }
+}
+function onResize() {
+  camera.aspect = innerWidth / innerHeight;
+  if (!lookMode) camera.fov = fitFov(45);
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+}
+addEventListener('resize', onResize);
+addEventListener('orientationchange', () => setTimeout(onResize, 250));
+if (window.visualViewport) visualViewport.addEventListener('resize', onResize);
 
 setTime('day');
 paintAll(); renderPanel();
