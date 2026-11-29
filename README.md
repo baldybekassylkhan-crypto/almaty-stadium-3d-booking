@@ -12,6 +12,9 @@ An interactive 3D seat-booking concept for Almaty Central Stadium. Pick a stand,
 - **Day / Sunset / Night switch:** physical sky, sky-based lighting, real floodlights with shadows, bloom, and lit windows at night.
 - **Live match:** animated footballers in Kairat and Astana kits, goalkeepers, a referee and assistant referees, and about 12,000 seated fans who cheer.
 - **Liquid-glass UI:** panels are drawn in WebGL as real glass that bends the scene behind it.
+- **Several seats per order:** after adding a seat, press **+** in the seat view to pick another, in the same sector or anywhere else. Checkout stays reachable from every step. The club's limit of two tickets per person applies.
+- **Three languages:** English, Русский and Қазақша, chosen from your browser language and switchable from the globe menu. Every label, stand name, ticket and number format is translated.
+- **Phone-ready:** a lighter rendering tier, adaptive resolution, pinch to zoom and a collapsible bottom sheet.
 
 ## Run locally
 

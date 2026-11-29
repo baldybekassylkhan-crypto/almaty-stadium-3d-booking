@@ -52,6 +52,7 @@
     background:linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0));
   }
   [data-glass]{background:none !important;box-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+  .iconbtn[data-glass]{color:var(--text)}
   [data-glass].btn.gold:hover,[data-glass].btn.ghost:hover,[data-glass].iconbtn:hover{filter:brightness(1.08)}
   .btn.gold[data-glass]{color:#241a00;text-shadow:0 1px 0 rgba(255,255,255,.35)}
   .chip{ /* small glass pill */
@@ -59,7 +60,7 @@
   }
 
   /* ---------- Top bar ---------- */
-  .topbar{position:fixed;top:14px;left:14px;right:14px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:12px;pointer-events:none;z-index:5}
+  .topbar{position:fixed;top:14px;left:14px;right:14px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:12px;pointer-events:none;z-index:11}
   .topbar > *{pointer-events:auto}
   .match{justify-self:start;display:flex;align-items:center;gap:14px;padding:12px 18px 12px 12px;max-width:100%}
   .crest{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;
@@ -83,7 +84,22 @@
   .st:disabled{cursor:default}
   .st-ln{width:14px;height:1px;background:rgba(255,255,255,.18)}
 
-  .tod{justify-self:end;display:flex;padding:5px;gap:2px;position:relative}
+  .right{justify-self:end;display:flex;align-items:stretch;gap:8px}
+  .langwrap{position:relative;display:flex;z-index:9}
+  .lang{display:flex;align-items:center;gap:7px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:650;color:var(--text);letter-spacing:.02em}
+  .lang:hover{filter:brightness(1.1)}
+  .langmenu{position:absolute;top:calc(100% + 8px);right:0;min-width:180px;padding:6px;display:flex;flex-direction:column;gap:2px;z-index:8;border-radius:18px;background:linear-gradient(180deg,rgba(28,36,54,.94),rgba(12,17,28,.96));-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.12),0 18px 40px rgba(0,0,0,.45)}
+  .langmenu button{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 12px;border-radius:12px;font-size:14px;color:var(--text);text-align:left}
+  .langmenu button small{font-size:11px;color:var(--faint);font-weight:600;letter-spacing:.06em}
+  .langmenu button:hover{background:rgba(255,255,255,.08)}
+  .langmenu button.on{background:rgba(254,197,12,.16);box-shadow:inset 0 0 0 1px rgba(254,197,12,.4)}
+  [hidden]{display:none !important}
+  .toast{position:fixed;left:50%;top:calc(var(--top-h, 86px) + 56px);transform:translateX(-50%);z-index:7;color:var(--text);font-size:13px;padding:11px 18px;max-width:min(460px, calc(100vw - 24px));text-align:center;line-height:1.4}
+  .cartbar{position:sticky;bottom:0;margin:18px -4px 0;padding:12px 12px 12px 16px;border-radius:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(8,12,22,.78);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 -10px 30px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  .cartbar small{display:block;font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px}
+  .cartbar b{font-size:14px}
+  .cartbar .btn{width:auto;margin:0;padding:11px 16px}
+  .tod{display:flex;padding:5px;gap:2px;position:relative}
   .tod button{position:relative;z-index:1;width:40px;height:36px;border-radius:999px;display:grid;place-items:center;color:var(--muted);transition:color .25s}
   .tod button:hover{color:var(--text)}
   .tod button.on{color:var(--gold-ink)}
@@ -171,9 +187,9 @@
   .lookchip b{color:var(--text);font-weight:600}
 
   /* ---------- Checkout ---------- */
-  .modal{position:fixed;inset:0;z-index:10;background:transparent;display:none;align-items:center;justify-content:center;padding:20px}
+  .modal{position:fixed;inset:0;z-index:10;background:transparent;padding-top:calc(var(--top-h, 86px) + 12px) !important;display:none;align-items:center;justify-content:center;padding:20px}
   .modal.show{display:flex}
-  .sheet{width:min(780px,100%);max-height:92vh;overflow:auto;padding:26px}
+  .sheet{width:min(780px,100%);max-height:calc(100dvh - var(--top-h, 86px) - 26px);overflow:auto;padding:26px}
   .sheet h2{margin:2px 0 4px;font-size:22px;letter-spacing:-.02em} .sheet .sub{color:var(--muted);font-size:13px;margin:0 0 20px}
   .sheet-h{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
   .cols{display:grid;grid-template-columns:1.1fr 1fr;gap:22px}
@@ -218,7 +234,11 @@
     .hint{display:none}
     .lookchip{top:auto;bottom:178px}
     .seatHud{bottom:10px;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"back who price" "acts acts acts";gap:12px 12px;padding:12px}
-    .seatHud .acts{display:grid;grid-template-columns:auto 1fr}
+    .seatHud .acts{display:grid;grid-template-columns:auto auto 1fr}
+    .seatHud .addmore .lbl{display:none}
+    .seatHud .addmore{padding:12px 14px}
+    .right{flex-direction:column;align-items:flex-end;gap:6px}
+    .lang{height:36px;padding:0 12px}
     .seatHud .btn{padding:12px 14px}
     .cols{grid-template-columns:1fr}
   }
@@ -271,13 +291,25 @@
 <body>
 <canvas id="scene"></canvas>
 
-<div id="loader"><div class="spinner" style="margin:0 0 8px"></div><b>Almaty Central Stadium</b><span>Building the stadium…</span></div>
+<div id="loader"><div class="spinner" style="margin:0 0 8px"></div><b id="ldT">Almaty Central Stadium</b><span id="ldS">Building the stadium…</span></div>
+<script>
+  (function () { var l = localStorage.getItem('acs-lang') || ((navigator.language || '').toLowerCase().indexOf('kk') === 0 ? 'kk' : (navigator.language || '').toLowerCase().indexOf('ru') === 0 ? 'ru' : 'en');
+    var T = { ru: ['Центральный стадион Алматы', 'Строим стадион…'], kk: ['Алматы Орталық стадионы', 'Стадион салынуда…'] }[l];
+    if (T) { document.getElementById('ldT').textContent = T[0]; document.getElementById('ldS').textContent = T[1]; document.documentElement.lang = l; } })();
+</script>
 
 <header class="topbar">
   <div class="match glass" id="match" data-glass="bar"></div>
   <nav class="stepper glass" id="steps" aria-label="Booking steps" data-glass="bar"></nav>
-  <div class="tod glass" id="tod" role="radiogroup" aria-label="Time of day" data-glass="bar"></div>
+  <div class="right">
+    <div class="langwrap">
+      <button class="lang glass" id="langBtn" data-glass="bar" aria-haspopup="menu" aria-expanded="false"></button>
+      <div class="langmenu" id="langMenu" role="menu" hidden></div>
+    </div>
+    <div class="tod glass" id="tod" role="radiogroup" aria-label="Time of day" data-glass="bar"></div>
+  </div>
 </header>
+<div class="toast glass chip" id="toast" data-glass="bar" data-glass-z="1" role="status" aria-live="polite" hidden></div>
 
 <aside class="panel glass" id="panel" data-glass="panel"></aside>
 <div id="tooltip" class="glass" data-glass="bar"></div>
@@ -301,12 +333,132 @@ import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 /* ------------------------------------------------------------------ *
  *  Utilities
  * ------------------------------------------------------------------ */
-const fmt = n => '₸' + Math.round(n).toLocaleString('en-US');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let seed = 20270320;
 const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 const lerp = (a, b, t) => a + (b - a) * t;
 const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+
+/* ------------------------------------------------------------------ *
+ *  Languages: English, Русский, Қазақша
+ * ------------------------------------------------------------------ */
+const I18N = {
+  en: {
+    _name: 'English', _code: 'EN', _locale: 'en-US',
+    stadium: 'Almaty Central Stadium', kairat: 'Kairat', astana: 'Astana', league: 'Premier League · Round 26', date: 'Sun, 26 Oct 2025',
+    title: 'Almaty Central Stadium — 3D Seat Booking (Concept Demo)', loading: 'Building the stadium…',
+    disclaimer: 'Unofficial concept demo · not affiliated with FC Kairat, FC Astana or Almaty Central Stadium · no tickets are sold', disclaimerShort: 'Unofficial demo · not affiliated · no tickets sold',
+    day: 'Day', sunset: 'Sunset', night: 'Night (floodlights on)', timeOfDay: 'Time of day', language: 'Language',
+    st_ring: 'Stand', st_sector: 'Sector', st_seat: 'Seat', st_view: 'Seat view', st_pay: 'Checkout', stepOf: 'Step {n} of 4',
+    chooseStand: 'Choose a stand', standSubTouch: 'One open oval bowl around the athletics track. Tap a stand below or in the stadium.', standSubMouse: 'One open oval bowl around the athletics track. Hover a stand to see it in the stadium.',
+    from: 'from', fromP: 'from {p}', nSectors: '{n} sectors', nFree: '{n} free', priceCats: 'Price categories',
+    aboutNote: 'Official prices for this match. {n} seats · opened 1958 · Satpayev / Abay St.',
+    allStands: 'All stands', sectorSub: 'Pick a sector here or in the stadium.', sectors: 'Sectors', sectorN: 'Sector {n}', canopy: ', under the canopy',
+    seatSubTouch: 'Tap any free seat to sit there and see the pitch.', seatSubMouse: 'Click any free seat to sit there and see the pitch.',
+    price: 'Price', free: 'Free', rows: 'Rows', yours: 'Yours', taken: 'Taken', yourTickets: 'Your tickets',
+    rowSeat: 'Row {r} · Seat {s}', rowSlashSeat: 'Row {r}<i>/</i>Seat {s}', viewFromSeat: 'View from this seat', remove: 'Remove',
+    emptyTouch: 'Tap a seat in the stadium', emptyMouse: 'Click a seat in the stadium', total: 'Total', checkout: 'Checkout',
+    limitNote: 'Limit of {n} tickets per person, as set by the club.', added: 'Added', add: 'Add', addSeat: 'Add seat', addAnother: 'Add another seat',
+    removeFromOrder: 'Remove from your order', limitReached: 'Limit of {n} tickets reached', backToSector: 'Back to sector',
+    hintClickSeat: 'Click a seat to sit there', hintDrag: 'Drag to orbit', hintClickStand: 'Click a stand', hintScroll: 'Scroll to zoom',
+    lookMouse: '<b>Drag</b> to look around · <b>scroll</b> to zoom', lookTouch: '<b>Drag</b> to look · <b>pinch</b> to zoom',
+    tipStand: '{n} seats free · from {p}', tipSector: 'Sector {n} · {stand}', tipSectorSub: '{cat} · {p} · {n} free',
+    sold: 'Sold', tipSelected: 'Selected · click to view from here', tipSit: '{p} · click to sit here',
+    maxPreview: 'Max {n} tickets per person. Previewing the view only.', maxOrder: 'You can book up to {n} seats per order.',
+    addedToast: 'Seat added. Use + to add another seat.', pickAnother: 'Pick another seat, here or in another sector.',
+    checkoutTitle: 'Checkout', yourView: 'Your view from Sector {s}, Row {r}, Seat {n}', ticketLine: 'Sector {s} · Row {r} · Seat {n}',
+    fullName: 'Full name', namePh: 'Name on tickets', email: 'Email for e-tickets', demoNote: 'Demo checkout. No payment details are collected and nothing is charged.',
+    pay: 'Pay', backToSeats: 'Back to seats', officialNote: 'Official prices for this match (Kazinform, 22 Oct 2025).', close: 'Close',
+    confirming: 'Confirming your seats…', going: "You're going to the match", orderLine: 'Order {o} · {t} · e-tickets for {n} ({e})',
+    kSector: 'Sector', kRow: 'Row', kSeat: 'Seat', kStand: 'Stand', demoTicket: 'Demo ticket', bookMore: 'Book more tickets',
+    expand: 'Expand panel', collapse: 'Collapse panel', seatsInCart: '{n} of {m} seats',
+    stand0: 'West Stand', stand1: 'East Stand', stand2: 'North Stand', stand3: 'South Stand',
+    short0: 'West', short1: 'East', short2: 'North', short3: 'South',
+    blurb0: 'Main stand under the steel canopy · Box D & family box', blurb1: 'Open stand with the ҚАЗАҚСТАН seat lettering',
+    blurb2: 'Behind the north goal · scoreboard pavilion', blurb3: 'Behind the south goal · view of the mountains',
+    cat_BOXD: 'Box D', cat_FAM: 'Family box', cat_WEST: 'West Stand', cat_E1: 'East · Category 1', cat_E2: 'East · Category 2', cat_NS: 'North & South',
+  },
+  ru: {
+    _name: 'Русский', _code: 'RU', _locale: 'ru-RU',
+    stadium: 'Центральный стадион Алматы', kairat: 'Кайрат', astana: 'Астана', league: 'Премьер-лига · 26 тур', date: 'Вс, 26 окт 2025',
+    title: 'Центральный стадион Алматы — 3D-выбор мест (демо)', loading: 'Строим стадион…',
+    disclaimer: 'Неофициальное демо · не связано с ФК «Кайрат», ФК «Астана» и Центральным стадионом · билеты не продаются', disclaimerShort: 'Неофициальное демо · билеты не продаются',
+    day: 'День', sunset: 'Закат', night: 'Ночь (прожекторы включены)', timeOfDay: 'Время суток', language: 'Язык',
+    st_ring: 'Трибуна', st_sector: 'Сектор', st_seat: 'Место', st_view: 'Вид с места', st_pay: 'Оформление', stepOf: 'Шаг {n} из 4',
+    chooseStand: 'Выберите трибуну', standSubTouch: 'Открытая овальная чаша вокруг беговой дорожки. Нажмите на трибуну ниже или на стадионе.', standSubMouse: 'Открытая овальная чаша вокруг беговой дорожки. Наведите на трибуну, чтобы увидеть её на стадионе.',
+    from: 'от', fromP: 'от {p}', nSectors: 'секторов: {n}', nFree: 'своб. {n}', priceCats: 'Ценовые категории',
+    aboutNote: 'Официальные цены на этот матч. {n} мест · открыт в 1958 году · ул. Сатпаева / Абая.',
+    allStands: 'Все трибуны', sectorSub: 'Выберите сектор здесь или на стадионе.', sectors: 'Секторы', sectorN: 'Сектор {n}', canopy: ', под навесом',
+    seatSubTouch: 'Нажмите на свободное место, чтобы сесть и увидеть поле.', seatSubMouse: 'Нажмите на свободное место, чтобы сесть и увидеть поле.',
+    price: 'Цена', free: 'Свободно', rows: 'Ряды', yours: 'Ваши', taken: 'Занято', yourTickets: 'Ваши билеты',
+    rowSeat: 'Ряд {r} · Место {s}', rowSlashSeat: 'Ряд {r}<i>/</i>Место {s}', viewFromSeat: 'Вид с этого места', remove: 'Удалить',
+    emptyTouch: 'Нажмите на место на стадионе', emptyMouse: 'Выберите место на стадионе', total: 'Итого', checkout: 'Оформить',
+    limitNote: 'Не более {n} билетов на человека — правило клуба.', added: 'Добавлено', add: 'Добавить', addSeat: 'Ещё место', addAnother: 'Добавить ещё место',
+    removeFromOrder: 'Убрать из заказа', limitReached: 'Достигнут лимит: {n} билета', backToSector: 'Назад к сектору',
+    hintClickSeat: 'Выберите место', hintDrag: 'Тяните, чтобы вращать', hintClickStand: 'Выберите трибуну', hintScroll: 'Колесо — масштаб',
+    lookMouse: '<b>Тяните</b>, чтобы осмотреться · <b>колесо</b> — масштаб', lookTouch: '<b>Тяните</b> — обзор · <b>щипок</b> — масштаб',
+    tipStand: 'Свободно мест: {n} · от {p}', tipSector: 'Сектор {n} · {stand}', tipSectorSub: '{cat} · {p} · своб. {n}',
+    sold: 'Продано', tipSelected: 'Выбрано · нажмите, чтобы посмотреть', tipSit: '{p} · нажмите, чтобы сесть',
+    maxPreview: 'Не более {n} билетов на человека. Только просмотр вида.', maxOrder: 'В одном заказе не более {n} мест.',
+    addedToast: 'Место добавлено. Нажмите +, чтобы добавить ещё.', pickAnother: 'Выберите ещё одно место — здесь или в другом секторе.',
+    checkoutTitle: 'Оформление заказа', yourView: 'Вид с вашего места: сектор {s}, ряд {r}, место {n}', ticketLine: 'Сектор {s} · Ряд {r} · Место {n}',
+    fullName: 'Имя и фамилия', namePh: 'Имя на билетах', email: 'Email для электронных билетов', demoNote: 'Демо-оформление. Платёжные данные не собираются, деньги не списываются.',
+    pay: 'Оплатить', backToSeats: 'Назад к местам', officialNote: 'Официальные цены на этот матч (Kazinform, 22 окт 2025).', close: 'Закрыть',
+    confirming: 'Подтверждаем места…', going: 'Вы идёте на матч', orderLine: 'Заказ {o} · {t} · электронные билеты для {n} ({e})',
+    kSector: 'Сектор', kRow: 'Ряд', kSeat: 'Место', kStand: 'Трибуна', demoTicket: 'Демо-билет', bookMore: 'Купить ещё билеты',
+    expand: 'Развернуть панель', collapse: 'Свернуть панель', seatsInCart: '{n} из {m} мест',
+    stand0: 'Западная трибуна', stand1: 'Восточная трибуна', stand2: 'Северная трибуна', stand3: 'Южная трибуна',
+    short0: 'Запад', short1: 'Восток', short2: 'Север', short3: 'Юг',
+    blurb0: 'Главная трибуна под стальным навесом · ложа D и семейная ложа', blurb1: 'Открытая трибуна с надписью ҚАЗАҚСТАН из кресел',
+    blurb2: 'За северными воротами · павильон с табло', blurb3: 'За южными воротами · вид на горы',
+    cat_BOXD: 'Ложа D', cat_FAM: 'Семейная ложа', cat_WEST: 'Западная трибуна', cat_E1: 'Восток · 1 категория', cat_E2: 'Восток · 2 категория', cat_NS: 'Север и юг',
+  },
+  kk: {
+    _name: 'Қазақша', _code: 'KZ', _locale: 'ru-RU',   // ru-RU grouping ("5 000") matches Kazakh usage
+    stadium: 'Алматы Орталық стадионы', kairat: 'Қайрат', astana: 'Астана', league: 'Премьер-лига · 26-тур', date: 'Жс, 26 қазан 2025',
+    title: 'Алматы Орталық стадионы — 3D орын таңдау (демо)', loading: 'Стадион салынуда…',
+    disclaimer: 'Бейресми демо · «Қайрат», «Астана» ФК және Орталық стадионмен байланысы жоқ · билет сатылмайды', disclaimerShort: 'Бейресми демо · билет сатылмайды',
+    day: 'Күндіз', sunset: 'Күн батуы', night: 'Түн (прожекторлар қосулы)', timeOfDay: 'Тәулік уақыты', language: 'Тіл',
+    st_ring: 'Трибуна', st_sector: 'Сектор', st_seat: 'Орын', st_view: 'Орыннан көрініс', st_pay: 'Рәсімдеу', stepOf: '{n}-қадам / 4',
+    chooseStand: 'Трибунаны таңдаңыз', standSubTouch: 'Жүгіру жолын қоршаған ашық сопақ шара. Төмендегі немесе стадиондағы трибунаны түртіңіз.', standSubMouse: 'Жүгіру жолын қоршаған ашық сопақ шара. Трибунаны стадионнан көру үшін меңзерді апарыңыз.',
+    from: 'бастап', fromP: '{p} бастап', nSectors: '{n} сектор', nFree: '{n} бос', priceCats: 'Баға санаттары',
+    aboutNote: 'Осы матчтың ресми бағалары. {n} орын · 1958 жылы ашылған · Сәтбаев / Абай көшесі.',
+    allStands: 'Барлық трибуналар', sectorSub: 'Секторды осы жерден немесе стадионнан таңдаңыз.', sectors: 'Секторлар', sectorN: '{n}-сектор', canopy: ', шатыр астында',
+    seatSubTouch: 'Отырып, алаңды көру үшін бос орынды түртіңіз.', seatSubMouse: 'Отырып, алаңды көру үшін бос орынды басыңыз.',
+    price: 'Баға', free: 'Бос', rows: 'Қатарлар', yours: 'Сіздікі', taken: 'Бос емес', yourTickets: 'Сіздің билеттеріңіз',
+    rowSeat: '{r}-қатар · {s}-орын', rowSlashSeat: '{r}-қатар<i>/</i>{s}-орын', viewFromSeat: 'Осы орыннан көрініс', remove: 'Жою',
+    emptyTouch: 'Стадиондағы орынды түртіңіз', emptyMouse: 'Стадионнан орын таңдаңыз', total: 'Барлығы', checkout: 'Рәсімдеу',
+    limitNote: 'Бір адамға {n} билеттен артық емес — клуб ережесі.', added: 'Қосылды', add: 'Қосу', addSeat: 'Тағы орын', addAnother: 'Тағы бір орын қосу',
+    removeFromOrder: 'Тапсырыстан алып тастау', limitReached: 'Шек: {n} билет', backToSector: 'Секторға оралу',
+    hintClickSeat: 'Орынды таңдаңыз', hintDrag: 'Айналдыру үшін сүйреңіз', hintClickStand: 'Трибунаны таңдаңыз', hintScroll: 'Дөңгелек — масштаб',
+    lookMouse: '<b>Сүйреп</b> айналаға қараңыз · <b>дөңгелек</b> — масштаб', lookTouch: '<b>Сүйреу</b> — шолу · <b>қысу</b> — масштаб',
+    tipStand: '{n} бос орын · {p} бастап', tipSector: '{n}-сектор · {stand}', tipSectorSub: '{cat} · {p} · {n} бос',
+    sold: 'Сатылған', tipSelected: 'Таңдалды · көру үшін басыңыз', tipSit: '{p} · отыру үшін басыңыз',
+    maxPreview: 'Бір адамға {n} билеттен артық емес. Тек көріністі қарау.', maxOrder: 'Бір тапсырыста {n} орыннан артық емес.',
+    addedToast: 'Орын қосылды. Тағы орын қосу үшін + басыңыз.', pickAnother: 'Тағы бір орынды осы жерден немесе басқа сектордан таңдаңыз.',
+    checkoutTitle: 'Тапсырысты рәсімдеу', yourView: 'Сіздің орныңыздан көрініс: {s}-сектор, {r}-қатар, {n}-орын', ticketLine: '{s}-сектор · {r}-қатар · {n}-орын',
+    fullName: 'Аты-жөні', namePh: 'Билеттегі есім', email: 'Электрондық билетке арналған email', demoNote: 'Демо-рәсімдеу. Төлем деректері жиналмайды, ақша алынбайды.',
+    pay: 'Төлеу', backToSeats: 'Орындарға оралу', officialNote: 'Осы матчтың ресми бағалары (Kazinform, 22 қазан 2025).', close: 'Жабу',
+    confirming: 'Орындарыңыз расталуда…', going: 'Сіз матчқа барасыз', orderLine: 'Тапсырыс {o} · {t} · {n} үшін электрондық билеттер ({e})',
+    kSector: 'Сектор', kRow: 'Қатар', kSeat: 'Орын', kStand: 'Трибуна', demoTicket: 'Демо-билет', bookMore: 'Тағы билет алу',
+    expand: 'Панельді ашу', collapse: 'Панельді жию', seatsInCart: '{m} орынның {n}',
+    stand0: 'Батыс трибуна', stand1: 'Шығыс трибуна', stand2: 'Солтүстік трибуна', stand3: 'Оңтүстік трибуна',
+    short0: 'Батыс', short1: 'Шығыс', short2: 'Солтүстік', short3: 'Оңтүстік',
+    blurb0: 'Болат шатыр астындағы басты трибуна · D ложасы және отбасылық ложа', blurb1: 'Орындықтардан құралған ҚАЗАҚСТАН жазуы бар ашық трибуна',
+    blurb2: 'Солтүстік қақпаның артында · табло павильоны', blurb3: 'Оңтүстік қақпаның артында · тауларға көрініс',
+    cat_BOXD: 'D ложасы', cat_FAM: 'Отбасылық ложа', cat_WEST: 'Батыс трибуна', cat_E1: 'Шығыс · 1-санат', cat_E2: 'Шығыс · 2-санат', cat_NS: 'Солтүстік пен оңтүстік',
+  },
+};
+let LANG = (() => {
+  const saved = localStorage.getItem('acs-lang'); if (saved && I18N[saved]) return saved;
+  const nav = (navigator.language || 'en').toLowerCase();
+  return nav.startsWith('kk') ? 'kk' : nav.startsWith('ru') ? 'ru' : 'en';
+})();
+const t = (key, vars) => { let s = (I18N[LANG][key] ?? I18N.en[key] ?? key); if (vars) for (const k in vars) s = s.split('{' + k + '}').join(vars[k]); return s; };
+const num = n => Math.round(n).toLocaleString(I18N[LANG]._locale);
+const fmt = n => LANG === 'en' ? '₸' + num(n) : num(n) + ' ₸';
+const standName = id => t('stand' + id), standShort = id => t('short' + id), catName = k => t('cat_' + k);
+const TOUCH_UI = matchMedia('(pointer: coarse)').matches;
 
 /* ------------------------------------------------------------------ *
  *  Icons (24px line icons, drawn inline as SVG)
@@ -333,14 +485,11 @@ const ICONS = {
   orbit: '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v5h-5"/>',
   zoom: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v6M8 11h6"/>',
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  globe: '<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.9 6 3.9 9.5s-1.3 6.7-3.9 9.5c-2.6-2.8-3.9-6-3.9-9.5s1.3-6.7 3.9-9.5Z"/>',
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3a6.5 6.5 0 0 1 3.5 5.7"/>',
 };
 const icon = (n, size = 18, sw = 1.9) => `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
 const CREST = `<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="13" ry="9.5" fill="none" stroke="#4fb3ff" stroke-width="2.4"/><ellipse cx="16" cy="16" rx="8.6" ry="5.4" fill="#3d9a4a"/><path d="M16 10.6v10.8" stroke="#fff" stroke-width="1"/><circle cx="16" cy="16" r="1.9" fill="none" stroke="#fff" stroke-width="1"/><path d="M5 9.5 3 6M27 9.5 29 6" stroke="#fec50c" stroke-width="2" stroke-linecap="round"/></svg>`;
-document.getElementById('match').innerHTML = `<div class="crest">${CREST}</div>
-  <div class="txt"><span class="eyebrow">Almaty Central Stadium</span>
-    <div class="teams"><i class="kit" style="background:var(--kairat)"></i>Kairat<span class="vs">VS</span>Astana<i class="kit" style="background:var(--astana)"></i></div>
-    <div class="meta"><span>${icon('trophy', 14)}Premier League · Round 26</span><span>${icon('calendar', 14)}Sun, 26 Oct 2025</span></div></div>`;
 document.getElementById('tod').innerHTML = `<i class="thumb" aria-hidden="true" data-glass="gold"></i>
   <button data-tod="day" role="radio" title="Day" aria-label="Day">${icon('sun', 18)}</button>
   <button data-tod="sunset" role="radio" title="Sunset" aria-label="Sunset">${icon('sunset', 18)}</button>
@@ -350,7 +499,6 @@ document.getElementById('tod').innerHTML = `<i class="thumb" aria-hidden="true" 
   const setTop = () => document.documentElement.style.setProperty('--top-h', Math.ceil(tb.getBoundingClientRect().bottom) + 'px');
   new ResizeObserver(setTop).observe(tb); addEventListener('resize', setTop); setTop();
 }
-document.getElementById('eyebadge').innerHTML = matchMedia('(pointer: coarse)').matches ? `${icon('move', 15)}<span><b>Drag</b> to look · <b>pinch</b> to zoom</span>` : `${icon('move', 15)}<span><b>Drag</b> to look around · <b>scroll</b> to zoom</span>`;
 
 /* ------------------------------------------------------------------ *
  *  Quality tiers. Phones (coarse pointer or small screen) get a lighter
@@ -572,7 +720,8 @@ function updateGlass() {
   const u = glassPass.uniforms, pr = renderer.getPixelRatio();
   u.uRes.value.set(innerWidth * pr, innerHeight * pr); u.uDpr.value = pr;
   let n = 0;
-  for (const el of document.querySelectorAll('[data-glass]')) {
+  const glassList = [...document.querySelectorAll('[data-glass]')].sort((a, b) => (+a.dataset.glassZ || 0) - (+b.dataset.glassZ || 0));
+  for (const el of glassList) {
     if (n >= MAX_GLASS) break;
     const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
     let a = 1;
@@ -1560,17 +1709,17 @@ const VIEWS = {
  *  App state
  * ------------------------------------------------------------------ */
 const MAX_SEATS = 2;   // official rule: no more than two tickets per person
+const toastEl = document.getElementById('toast');
 const state = { step: 'ring', ring: null, sector: null, cart: [], focus: null, hover: null, hoverSeat: null, snapshot: null };
 const panel = document.getElementById('panel'), stepsEl = document.getElementById('steps');
 const tooltip = document.getElementById('tooltip'), hud = document.getElementById('seatHud'), hint = document.getElementById('hint'), eyebadge = document.getElementById('eyebadge');
 const STEP_ORDER = ['ring', 'sector', 'seat', 'view', 'pay'];
-const STEP_LABEL = { ring: 'Stand', sector: 'Sector', seat: 'Seat', view: 'Seat view', pay: 'Checkout' };
 
 function renderSteps() {
   const cur = STEP_ORDER.indexOf(state.step);
   stepsEl.innerHTML = STEP_ORDER.map((s, i) => {
     const can = (s === 'ring') || (s === 'sector' && state.ring !== null) || (s === 'seat' && state.sector) || (s === 'view' && state.focus) || (s === 'pay' && state.cart.length);
-    return (i ? '<i class="st-ln"></i>' : '') + `<button data-go="${s}" class="st ${i < cur ? 'done' : ''} ${i === cur ? 'active' : ''}" ${can && i !== cur ? '' : 'disabled'}><span class="n">${i < cur ? icon('check', 12, 2.6) : i + 1}</span><span class="lb">${STEP_LABEL[s]}</span></button>`;
+    return (i ? '<i class="st-ln"></i>' : '') + `<button data-go="${s}" class="st ${i < cur ? 'done' : ''} ${i === cur ? 'active' : ''}" ${can && i !== cur ? '' : 'disabled'}><span class="n">${i < cur ? icon('check', 12, 2.6) : i + 1}</span><span class="lb">${t('st_' + s)}</span></button>`;
   }).join('');
 }
 stepsEl.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
@@ -1579,6 +1728,13 @@ function ringStats(id) {
   const ss = sectors.filter(s => s.ring === id);
   return { avail: ss.reduce((a, s) => a + s.available, 0), min: Math.min(...ss.map(s => s.price)), max: Math.max(...ss.map(s => s.price)), rows: RINGS[id].rows, n: ss.length, cats: [...new Set(ss.map(s => s.cat))] };
 }
+const cartTotal = () => state.cart.reduce((a, s) => a + s.price, 0);
+const legendChip = k => `<span><i class="dot" style="background:${CATS[k].color}"></i>${catName(k)}<b class="tabnum">${fmt(CATS[k].price)}</b></span>`;
+// a compact "your tickets" bar so checkout stays reachable from every step
+const cartBar = () => state.cart.length ? `<div class="cartbar">
+    <div><small>${t('yourTickets')}</small><b class="tabnum">${t('seatsInCart', { n: state.cart.length, m: MAX_SEATS })} · ${fmt(cartTotal())}</b></div>
+    <button class="btn gold" data-glass="gold" data-action="checkout">${icon('ticket', 17)}${t('checkout')}</button></div>` : '';
+
 function renderPanel() {
   renderSteps();
   panel.classList.toggle('hidden', state.step === 'view' || state.step === 'pay');
@@ -1586,48 +1742,48 @@ function renderPanel() {
   if (stepChanged) { state.sheetCollapsed = state.step === 'seat'; state.lastPanelStep = state.step; }
   panel.classList.toggle('collapsed', !!state.sheetCollapsed);
   if (state.step === 'ring') {
-    panel.innerHTML = `<span class="eyebrow">Step 1 of 4</span><h2>Choose a stand</h2>
-      <p class="sub">One open oval bowl around the athletics track. ${IS_PHONE ? 'Tap a stand below or in the stadium.' : 'Hover a stand to see it in the stadium.'}</p>
+    panel.innerHTML = `<span class="eyebrow">${t('stepOf', { n: 1 })}</span><h2>${t('chooseStand')}</h2>
+      <p class="sub">${TOUCH_UI ? t('standSubTouch') : t('standSubMouse')}</p>
       ${[0, 1, 2, 3].map(id => { const s = ringStats(id), col = CATS[sectors.find(x => x.ring === id && x.price === s.min).cat].color; return `
       <button class="card" data-ring="${id}">
         <i class="stripe" style="background:${col}"></i>
-        <span class="t">${RINGS[id].name}</span>
-        <span class="p"><small>from</small><b class="tabnum">${fmt(s.min)}</b></span>
-        <span class="d">${RINGS[id].blurb}</span>
-        <span class="stats"><span>${icon('grid', 13)}${s.n} sectors</span><span>${icon('seat', 13)}<span class="tabnum">${s.avail.toLocaleString()}</span> free</span></span>
+        <span class="t">${standName(id)}</span>
+        <span class="p"><small>${t('from')}</small><b class="tabnum">${fmt(s.min)}</b></span>
+        <span class="d">${t('blurb' + id)}</span>
+        <span class="stats"><span>${icon('grid', 13)}${t('nSectors', { n: s.n })}</span><span>${icon('seat', 13)}<span class="tabnum">${t('nFree', { n: num(s.avail) })}</span></span></span>
       </button>`; }).join('')}
-      <div class="section-t">Price categories</div>
-      <div class="legend">${Object.values(CATS).map(c => `<span><i class="dot" style="background:${c.color}"></i>${c.name}<b class="tabnum">${fmt(c.price)}</b></span>`).join('')}</div>
-      <p class="note">${icon('info', 14)}<span>Official prices for this match. ${seats.length.toLocaleString()} seats · opened 1958 · Satpayev / Abay St.</span></p>`;
+      <div class="section-t">${t('priceCats')}</div>
+      <div class="legend">${Object.keys(CATS).map(legendChip).join('')}</div>
+      <p class="note">${icon('info', 14)}<span>${t('aboutNote', { n: num(seats.length) })}</span></p>${cartBar()}`;
   } else if (state.step === 'sector') {
     const ss = sectors.filter(s => s.ring === state.ring);
-    panel.innerHTML = `<button class="back" data-go="ring">${icon('back', 16)}All stands</button>
-      <span class="eyebrow">Step 2 of 4</span><h2>${RINGS[state.ring].name}</h2>
-      <p class="sub">Pick a sector here or ${IS_PHONE ? 'tap' : 'click'} it in the stadium.</p>
-      <div class="legend">${ringStats(state.ring).cats.map(k => CATS[k]).map(c => `<span><i class="dot" style="background:${c.color}"></i>${c.name}<b class="tabnum">${fmt(c.price)}</b></span>`).join('')}</div>
-      <div class="section-t"><span>Sectors</span><span>${ss.length}</span></div>
+    panel.innerHTML = `<button class="back" data-go="ring">${icon('back', 16)}${t('allStands')}</button>
+      <span class="eyebrow">${t('stepOf', { n: 2 })}</span><h2>${standName(state.ring)}</h2>
+      <p class="sub">${t('sectorSub')}</p>
+      <div class="legend">${ringStats(state.ring).cats.map(legendChip).join('')}</div>
+      <div class="section-t"><span>${t('sectors')}</span><span>${ss.length}</span></div>
       <div class="grid" style="grid-template-columns:repeat(${ss.length > 12 ? 5 : 4},1fr)">${ss.map(s => `<button class="sec ${state.hover === s ? 'hl' : ''}" data-sector="${s.id}">
-        <b class="tabnum">${s.name}</b><small class="tabnum">${s.available} free</small>
-        <div class="bar" style="background:${CATS[s.cat].color};opacity:${s.available ? 1 : .25}"></div></button>`).join('')}</div>`;
+        <b class="tabnum">${s.name}</b><small class="tabnum">${t('nFree', { n: s.available })}</small>
+        <div class="bar" style="background:${CATS[s.cat].color};opacity:${s.available ? 1 : .25}"></div></button>`).join('')}</div>${cartBar()}`;
   } else if (state.step === 'seat') {
-    const s = state.sector, sub = state.cart.reduce((a, t) => a + t.price, 0);
-    panel.innerHTML = `<button class="back" data-go="sector">${icon('back', 16)}${RINGS[s.ring].name}</button>
-      <span class="eyebrow">Step 3 of 4</span><h2>Sector ${s.name}</h2>
-      <p class="sub">${CATS[s.cat].name}${s.ring === 0 ? ', under the canopy' : ''}. ${IS_PHONE ? 'Tap' : 'Click'} any free seat to sit there and see the pitch.</p>
-      <div class="stats3"><div><small>Price</small><b class="tabnum">${fmt(s.price)}</b></div><div><small>Free</small><b class="tabnum">${s.available}</b></div><div><small>Rows</small><b class="tabnum">1–${TOTAL_ROWS}</b></div></div>
-      <div class="legend" style="margin-top:8px"><span><i class="dot" style="background:${CATS[s.cat].color}"></i>Free</span><span><i class="dot" style="background:#fff"></i>Yours</span><span><i class="dot" style="background:#3a404b"></i>Taken</span></div>
-      <div class="section-t"><span>Your tickets</span><span class="tabnum">${state.cart.length} / ${MAX_SEATS}</span></div>
-      ${state.cart.length ? `<div class="list">${state.cart.map(t => `
-        <div class="tk">${icon('ticket', 18)}<div class="grow"><b>Row ${t.row} · Seat ${t.num}</b><small>Sector ${sectors[t.sector].name} · ${fmt(t.price)}</small></div>
-        <button class="iconbtn" data-view="${t.i}" title="View from this seat" aria-label="View from this seat">${icon('eye', 16)}</button>
-        <button class="iconbtn" data-remove="${t.i}" title="Remove" aria-label="Remove">${icon('x', 16)}</button></div>`).join('')}</div>`
-        : `<div class="empty">${icon('cursor', 16)}${IS_PHONE ? 'Tap' : 'Click'} a seat in the stadium</div>`}
-      <div class="total"><span>Total</span><b class="tabnum">${fmt(sub)}</b></div>
-      <button class="btn gold" data-glass="gold" data-action="checkout" ${state.cart.length ? '' : 'disabled'}>${icon('ticket', 18)}Checkout</button>
-      <p class="note">${icon('info', 14)}<span>Limit of ${MAX_SEATS} tickets per person, as set by the club.</span></p>`;
+    const s = state.sector;
+    panel.innerHTML = `<button class="back" data-go="sector">${icon('back', 16)}${standName(s.ring)}</button>
+      <span class="eyebrow">${t('stepOf', { n: 3 })}</span><h2>${t('sectorN', { n: s.name })}</h2>
+      <p class="sub">${catName(s.cat)}${s.ring === 0 ? t('canopy') : ''}. ${TOUCH_UI ? t('seatSubTouch') : t('seatSubMouse')}</p>
+      <div class="stats3"><div><small>${t('price')}</small><b class="tabnum">${fmt(s.price)}</b></div><div><small>${t('free')}</small><b class="tabnum">${s.available}</b></div><div><small>${t('rows')}</small><b class="tabnum">1–${TOTAL_ROWS}</b></div></div>
+      <div class="legend" style="margin-top:8px"><span><i class="dot" style="background:${CATS[s.cat].color}"></i>${t('free')}</span><span><i class="dot" style="background:#fff"></i>${t('yours')}</span><span><i class="dot" style="background:#3a404b"></i>${t('taken')}</span></div>
+      <div class="section-t"><span>${t('yourTickets')}</span><span class="tabnum">${state.cart.length} / ${MAX_SEATS}</span></div>
+      ${state.cart.length ? `<div class="list">${state.cart.map(c => `
+        <div class="tk">${icon('ticket', 18)}<div class="grow"><b>${t('rowSeat', { r: c.row, s: c.num })}</b><small>${t('sectorN', { n: sectors[c.sector].name })} · ${fmt(c.price)}</small></div>
+        <button class="iconbtn" data-view="${c.i}" title="${t('viewFromSeat')}" aria-label="${t('viewFromSeat')}">${icon('eye', 16)}</button>
+        <button class="iconbtn" data-remove="${c.i}" title="${t('remove')}" aria-label="${t('remove')}">${icon('x', 16)}</button></div>`).join('')}</div>`
+        : `<div class="empty">${icon('cursor', 16)}${TOUCH_UI ? t('emptyTouch') : t('emptyMouse')}</div>`}
+      <div class="total"><span>${t('total')}</span><b class="tabnum">${fmt(cartTotal())}</b></div>
+      <button class="btn gold" data-glass="gold" data-action="checkout" ${state.cart.length ? '' : 'disabled'}>${icon('ticket', 18)}${t('checkout')}</button>
+      <p class="note">${icon('info', 14)}<span>${t('limitNote', { n: MAX_SEATS })}</span></p>`;
   }
   if (stepChanged) panel.scrollTop = 0;
-  panel.insertAdjacentHTML('afterbegin', `<button class="grab" data-action="sheet" aria-label="${state.sheetCollapsed ? 'Expand' : 'Collapse'} panel"><i></i></button>`);
+  panel.insertAdjacentHTML('afterbegin', `<button class="grab" data-action="sheet" aria-label="${state.sheetCollapsed ? t('expand') : t('collapse')}"><i></i></button>`);
   renderHud();
 }
 function renderHud() {
@@ -1635,19 +1791,51 @@ function renderHud() {
   hud.classList.toggle('show', !!show);
   eyebadge.style.display = show ? 'inline-flex' : 'none';
   hint.style.display = state.step === 'view' || state.step === 'pay' ? 'none' : '';
+  const bar = '<span style="opacity:.4">|</span>';
   hint.innerHTML = state.step === 'seat'
-    ? `${icon('cursor', 14)}Click a seat to sit there<span style="opacity:.4">|</span>${icon('orbit', 14)}Drag to orbit`
-    : `${icon('cursor', 14)}Click a stand<span style="opacity:.4">|</span>${icon('orbit', 14)}Drag to orbit<span style="opacity:.4">|</span>${icon('zoom', 14)}Scroll to zoom`;
+    ? `${icon('cursor', 14)}${t('hintClickSeat')}${bar}${icon('orbit', 14)}${t('hintDrag')}`
+    : `${icon('cursor', 14)}${t('hintClickStand')}${bar}${icon('orbit', 14)}${t('hintDrag')}${bar}${icon('zoom', 14)}${t('hintScroll')}`;
   if (!state.focus) return;
-  const f = state.focus, sec = sectors[f.sector], inCart = state.cart.includes(f), total = state.cart.reduce((a, t) => a + t.price, 0);
-  hud.innerHTML = `<button class="iconbtn lg" data-glass="button" data-go="seat" title="Back to sector" aria-label="Back to sector">${icon('back', 20)}</button>
-    <div class="who"><span class="eyebrow">Sector ${sec.name} · ${RINGS[sec.ring].name}</span><b class="tabnum">Row ${f.row}<i>/</i>Seat ${f.num}</b></div>
-    <div class="price"><span class="eyebrow">Price</span><b class="tabnum">${fmt(f.price)}</b></div>
+  const f = state.focus, sec = sectors[f.sector], inCart = state.cart.includes(f), full = state.cart.length >= MAX_SEATS;
+  hud.innerHTML = `<button class="iconbtn lg" data-glass="button" data-go="seat" title="${t('backToSector')}" aria-label="${t('backToSector')}">${icon('back', 20)}</button>
+    <div class="who"><span class="eyebrow">${t('sectorN', { n: sec.name })} · ${standName(sec.ring)}</span><b class="tabnum">${t('rowSlashSeat', { r: f.row, s: f.num })}</b></div>
+    <div class="price"><span class="eyebrow">${t('price')}</span><b class="tabnum">${fmt(f.price)}</b></div>
     <div class="acts">
-      ${inCart ? `<button class="btn ghost" data-glass="button" data-remove="${f.i}" title="Remove from your order">${icon('check', 17)}Added</button>`
-               : `<button class="btn ghost" data-glass="button" data-add="${f.i}" ${state.cart.length >= MAX_SEATS ? 'disabled title="Limit reached"' : ''}>${icon('plus', 17)}Add</button>`}
-      <button class="btn gold" data-glass="gold" data-action="checkout" ${state.cart.length ? '' : 'disabled'}>Checkout<span class="amt tabnum">${fmt(total)}</span></button>
+      ${inCart ? `<button class="btn ghost" data-glass="button" data-remove="${f.i}" title="${t('removeFromOrder')}">${icon('check', 17)}${t('added')}</button>`
+               : `<button class="btn ghost" data-glass="button" data-add="${f.i}" ${full ? `disabled title="${t('limitReached', { n: MAX_SEATS })}"` : ''}>${icon('plus', 17)}${t('add')}</button>`}
+      ${inCart ? `<button class="btn ghost addmore" data-glass="button" data-action="another" ${full ? `disabled title="${t('limitReached', { n: MAX_SEATS })}"` : `title="${t('addAnother')}"`} aria-label="${t('addAnother')}">${icon('plus', 17)}<span class="lbl">${t('addSeat')}</span></button>` : ''}
+      <button class="btn gold" data-glass="gold" data-action="checkout" ${state.cart.length ? '' : 'disabled'}>${t('checkout')}<span class="amt tabnum">${fmt(cartTotal())}</span></button>
     </div>`;
+}
+/* static texts: header, switches, hints, disclaimer, loader, document title */
+function renderStatic() {
+  document.documentElement.lang = LANG; document.title = t('title');
+  document.getElementById('match').innerHTML = `<div class="crest">${CREST}</div>
+    <div class="txt"><span class="eyebrow">${t('stadium')}</span>
+      <div class="teams"><i class="kit" style="background:var(--kairat)"></i>${t('kairat')}<span class="vs">VS</span>${t('astana')}<i class="kit" style="background:var(--astana)"></i></div>
+      <div class="meta"><span>${icon('trophy', 14)}${t('league')}</span><span>${icon('calendar', 14)}${t('date')}</span></div></div>`;
+  const tod = document.getElementById('tod'); tod.setAttribute('aria-label', t('timeOfDay'));
+  tod.querySelectorAll('button').forEach(b => { const k = b.dataset.tod; b.title = t(k); b.setAttribute('aria-label', t(k)); });
+  eyebadge.innerHTML = `${icon('move', 15)}<span>${TOUCH_UI ? t('lookTouch') : t('lookMouse')}</span>`;
+  document.querySelector('.disclaimer').innerHTML = `<span class="long">${t('disclaimer')}</span><span class="short">${t('disclaimerShort')}</span>`;
+  const lb = document.getElementById('langBtn');
+  lb.innerHTML = `${icon('globe', 16)}<span>${I18N[LANG]._code}</span>`; lb.title = t('language'); lb.setAttribute('aria-label', t('language'));
+  document.getElementById('langMenu').innerHTML = Object.keys(I18N).map(k => `<button role="menuitemradio" aria-checked="${k === LANG}" data-lang="${k}" class="${k === LANG ? 'on' : ''}"><span>${I18N[k]._name}</span><small>${I18N[k]._code}</small></button>`).join('');
+}
+function setLang(l) {
+  if (!I18N[l]) return;
+  LANG = l; localStorage.setItem('acs-lang', l);
+  renderStatic(); renderPanel();
+  if (modal.classList.contains('show')) state.order ? renderSuccess() : renderCheckoutSheet();
+  setTime(state.tod || 'day');   // re-places the switch thumb after the header re-flows
+}
+{
+  const lb = document.getElementById('langBtn'), lm = document.getElementById('langMenu');
+  const open = v => { lm.hidden = !v; lb.setAttribute('aria-expanded', v); };
+  lb.addEventListener('click', e => { e.stopPropagation(); open(lm.hidden); });
+  lm.addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (b) { setLang(b.dataset.lang); open(false); } });
+  addEventListener('pointerdown', e => { if (!lm.hidden && !e.target.closest('.langwrap')) open(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') open(false); });
 }
 
 /* ------------------------------------------------------------------ *
@@ -1776,10 +1964,10 @@ addEventListener('pointerup', e => {
   if (state.step === 'ring') { const s = pickSector(); if (s) go('sector', s.ring); }
   else if (state.step === 'sector') { const s = pickSector(); if (s) { if (s.ring === state.ring) go('seat', s); else go('sector', s.ring); } }
   else if (state.step === 'seat') {
-    const hit = pickSeat(), seat = hit && !hit.sold ? hit : pickFreeSeat(wasTouch || IS_PHONE ? 1.4 : .6);
+    const hit = pickSeat(), seat = hit && !hit.sold ? hit : pickFreeSeat(wasTouch || IS_PHONE ? 1.4 : 1.0);
     if (seat) {
-      if (!state.cart.includes(seat) && state.cart.length < MAX_SEATS) state.cart.push(seat);
-      else if (!state.cart.includes(seat)) flashNote(`Max ${MAX_SEATS} tickets per person — previewing the view only`);
+      if (!state.cart.includes(seat) && state.cart.length < MAX_SEATS) { state.cart.push(seat); if (state.cart.length < MAX_SEATS) flashNote(t('addedToast')); }
+      else if (!state.cart.includes(seat)) flashNote(t('maxPreview', { n: MAX_SEATS }));
       go('view', seat);
     }
     else { const s = pickSector(); if (s && s !== state.sector) go('seat', s); }
@@ -1806,14 +1994,14 @@ canvas.addEventListener('pointermove', e => {
       else { paintSector(prev); paintSector(s); paintSectorsMeshes(); panel.querySelectorAll('.sec').forEach(b => b.classList.toggle('hl', s && +b.dataset.sector === s.id)); }
     }
     canvas.style.cursor = s ? 'pointer' : '';
-    if (s && state.step === 'ring') showTip(e, `<b>${RINGS[s.ring].name}</b><span>${ringStats(s.ring).avail.toLocaleString()} seats free · from ${fmt(ringStats(s.ring).min)}</span>`);
-    else if (s) showTip(e, `<b>Sector ${s.name} · ${s.stand}</b><span>${CATS[s.cat].name} · ${fmt(s.price)} · ${s.available} free</span>`);
+    if (s && state.step === 'ring') showTip(e, `<b>${standName(s.ring)}</b><span>${t('tipStand', { n: num(ringStats(s.ring).avail), p: fmt(ringStats(s.ring).min) })}</span>`);
+    else if (s) showTip(e, `<b>${t('tipSector', { n: s.name, stand: standShort(s.ring) })}</b><span>${t('tipSectorSub', { cat: catName(s.cat), p: fmt(s.price), n: s.available })}</span>`);
     else tooltip.style.display = 'none';
   } else if (state.step === 'seat') {
     const seat = pickSeat();
     if (seat !== state.hoverSeat) { const prev = state.hoverSeat; state.hoverSeat = seat; [prev, seat].forEach(x => x && seatMesh.setColorAt(x.i, seatColorFor(x))); seatMesh.instanceColor.needsUpdate = true; }
     canvas.style.cursor = seat && !seat.sold ? 'pointer' : '';
-    if (seat) showTip(e, `<b>Row ${seat.row} · Seat ${seat.num}</b><span>${seat.sold ? 'Sold' : state.cart.includes(seat) ? 'Selected · click to view from here' : fmt(seat.price) + ' · click to sit here'}</span>`);
+    if (seat) showTip(e, `<b>${t('rowSeat', { r: seat.row, s: seat.num })}</b><span>${seat.sold ? t('sold') : state.cart.includes(seat) ? t('tipSelected') : t('tipSit', { p: fmt(seat.price) })}</span>`);
     else tooltip.style.display = 'none';
   }
 });
@@ -1827,15 +2015,16 @@ function toggleSeat(seat) {
   if (seat.sold) return;
   const i = state.cart.indexOf(seat);
   if (i >= 0) { state.cart.splice(i, 1); if (state.focus === seat) state.focus = state.cart[state.cart.length - 1] || null; }
-  else { if (state.cart.length >= MAX_SEATS) { flashNote(`You can book up to ${MAX_SEATS} seats per order`); return; } state.cart.push(seat); state.focus = seat; }
+  else { if (state.cart.length >= MAX_SEATS) { flashNote(t('maxOrder', { n: MAX_SEATS })); return; } state.cart.push(seat); state.focus = seat; if (state.cart.length < MAX_SEATS) flashNote(t('addedToast')); }
   paintAll(); renderPanel();
 }
-function flashNote(t) { const h = hint.textContent; hint.textContent = t; hint.style.color = '#fec50c'; setTimeout(() => { hint.style.color = ''; renderHud(); }, 1800); }
+let toastTimer = 0;
+function flashNote(msg) { toastEl.textContent = msg; toastEl.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2800); }
 
 // panel / hud delegation
 function onUi(e) {
-  const t = e.target.closest('button'); if (!t || t.disabled) return;
-  const d = t.dataset;
+  const btn = e.target.closest('button'); if (!btn || btn.disabled) return;
+  const d = btn.dataset;
   if (d.go) go(d.go);
   else if (d.ring !== undefined) go('sector', +d.ring);
   else if (d.sector !== undefined) go('seat', sectors[+d.sector]);
@@ -1844,6 +2033,7 @@ function onUi(e) {
   else if (d.add !== undefined) { toggleSeat(seats[+d.add]); }
   else if (d.action === 'seatview') go('view');
   else if (d.action === 'checkout') openCheckout();
+  else if (d.action === 'another') { go('seat'); flashNote(t('pickAnother')); }
   else if (d.action === 'sheet') { state.sheetCollapsed = !state.sheetCollapsed; renderPanel(); }
 }
 panel.addEventListener('click', onUi); hud.addEventListener('click', onUi);
@@ -1869,48 +2059,57 @@ function snapshotFrom(seat) {
 }
 function openCheckout() {
   if (!state.cart.length) return;
-  state.prevStep = state.step; state.step = 'pay'; renderPanel();
+  if (state.step !== 'pay') state.prevStep = state.step;
+  state.step = 'pay'; state.order = null; renderPanel();
   state.cart.forEach(s => { if (!s.shot) s.shot = snapshotFrom(s); });
-  const sub = state.cart.reduce((a, t) => a + t.price, 0), fee = 0;
-  const f = state.focus && state.cart.includes(state.focus) ? state.focus : state.cart[0];
-  sheet.innerHTML = `<div class="sheet-h"><div><span class="eyebrow">Step 4 of 4</span><h2>Checkout</h2></div><button class="iconbtn" data-glass="button" id="closePay" aria-label="Close">${icon('x', 16)}</button></div>
-    <p class="sub">Kairat vs Astana · Premier League, Round 26 · Sun, 26 Oct 2025 · Almaty Central Stadium</p>
+  renderCheckoutSheet();
+  modal.classList.add('show');
+}
+function renderCheckoutSheet() {
+  const total = cartTotal(), f = state.focus && state.cart.includes(state.focus) ? state.focus : state.cart[0];
+  const keep = { nm: document.getElementById('nm')?.value || '', em: document.getElementById('em')?.value || '' };
+  sheet.innerHTML = `<div class="sheet-h"><div><span class="eyebrow">${t('stepOf', { n: 4 })}</span><h2>${t('checkoutTitle')}</h2></div><button class="iconbtn" data-glass="button" id="closePay" aria-label="${t('close')}">${icon('x', 16)}</button></div>
+    <p class="sub">${t('kairat')} – ${t('astana')} · ${t('league')} · ${t('date')} · ${t('stadium')}</p>
     <div class="cols">
       <div>
-        <img class="preview" src="${f.shot}" alt="View from your seat" />
-        <p class="note">${icon('eye', 14)}<span>Your view from Sector ${sectors[f.sector].name}, Row ${f.row}, Seat ${f.num}</span></p>
-        <div style="margin-top:10px">${state.cart.map(t => `<div class="row"><span>Sector ${sectors[t.sector].name} · Row ${t.row} · Seat ${t.num}</span><b>${fmt(t.price)}</b></div>`).join('')}
-          <div class="row big"><span>Total</span><b>${fmt(sub + fee)}</b></div></div>
+        <img class="preview" src="${f.shot}" alt="${t('viewFromSeat')}" />
+        <p class="note">${icon('eye', 14)}<span>${t('yourView', { s: sectors[f.sector].name, r: f.row, n: f.num })}</span></p>
+        <div style="margin-top:10px">${state.cart.map(c => `<div class="row"><span>${t('ticketLine', { s: sectors[c.sector].name, r: c.row, n: c.num })}</span><b>${fmt(c.price)}</b></div>`).join('')}
+          <div class="row big"><span>${t('total')}</span><b>${fmt(total)}</b></div></div>
       </div>
       <form id="payForm">
-        <label for="nm">Full name</label><input id="nm" required autocomplete="off" placeholder="Name on tickets" />
-        <label for="em">Email for e-tickets</label><input id="em" type="email" required autocomplete="off" placeholder="you@example.com" />
-        <div class="demo">${icon('lock', 16)}<span>Demo checkout. No payment details are collected and nothing is charged.</span></div>
-        <button class="btn gold" data-glass="gold" type="submit">Pay<span class="amt tabnum">${fmt(sub + fee)}</span></button>
-        <button class="btn ghost" data-glass="button" type="button" id="cancelPay">${icon('back', 16)}Back to seats</button>
-        <p class="note">${icon('info', 14)}<span>Official prices for this match (Kazinform, 22 Oct 2025).</span></p>
+        <label for="nm">${t('fullName')}</label><input id="nm" required autocomplete="off" placeholder="${t('namePh')}" />
+        <label for="em">${t('email')}</label><input id="em" type="email" required autocomplete="off" placeholder="you@example.com" />
+        <div class="demo">${icon('lock', 16)}<span>${t('demoNote')}</span></div>
+        <button class="btn gold" data-glass="gold" type="submit">${t('pay')}<span class="amt tabnum">${fmt(total)}</span></button>
+        <button class="btn ghost" data-glass="button" type="button" id="cancelPay">${icon('back', 16)}${t('backToSeats')}</button>
+        <p class="note">${icon('info', 14)}<span>${t('officialNote')}</span></p>
       </form>
     </div>`;
-  modal.classList.add('show');
+  document.getElementById('nm').value = keep.nm; document.getElementById('em').value = keep.em;
   document.getElementById('cancelPay').onclick = closeCheckout; document.getElementById('closePay').onclick = closeCheckout;
-  document.getElementById('payForm').onsubmit = e => { e.preventDefault(); pay(document.getElementById('nm').value, document.getElementById('em').value, sub + fee); };
+  document.getElementById('payForm').onsubmit = e => { e.preventDefault(); pay(document.getElementById('nm').value, document.getElementById('em').value, total); };
 }
 function closeCheckout() { modal.classList.remove('show'); state.step = state.prevStep === 'view' ? 'view' : 'seat'; if (state.step === 'seat') go('seat'); else renderPanel(); }
 function pay(name, email, total) {
-  sheet.innerHTML = `<div class="spinner"></div><p class="sub" style="text-align:center">Confirming your seats…</p>`;
+  sheet.innerHTML = `<div class="spinner"></div><p class="sub" style="text-align:center">${t('confirming')}</p>`;
   setTimeout(() => {
-    const order = 'ACS-' + Math.floor(100000 + Math.random() * 899999);
-    sheet.innerHTML = `<div class="okbadge">${icon('check', 22, 2.4)}</div><h2>You're going to the match</h2><p class="sub">Order ${order} · ${fmt(total)} · e-tickets for ${esc(name)} (${esc(email)})</p>
-      <div class="tickets">${state.cart.map((t, k) => { const sec = sectors[t.sector]; return `
-        <div class="ticket"><div class="l"><img src="${t.shot}" alt="" />
-          <h4>Kairat vs Astana</h4><p>Premier League · Round 26 · Sun, 26 Oct 2025</p>
-          <div class="kv"><div><small>Sector</small><b>${sec.name}</b></div><div><small>Row</small><b>${t.row}</b></div><div><small>Seat</small><b>${t.num}</b></div><div><small>Stand</small><b>${sec.stand}</b></div></div></div>
-          <div class="r"><canvas data-qr="${order}-${t.i}" width="29" height="29"></canvas><small>${order}-${k + 1}<br/>Demo ticket</small></div></div>`; }).join('')}</div>
-      <button class="btn gold" data-glass="gold" id="again">Book more tickets</button>`;
-    sheet.querySelectorAll('canvas[data-qr]').forEach(drawQR);
+    state.order = { id: 'ACS-' + Math.floor(100000 + Math.random() * 899999), total, name, email, tickets: state.cart.slice() };
     state.cart.forEach(s => { s.sold = true; sectors[s.sector].available--; });
-    document.getElementById('again').onclick = () => { modal.classList.remove('show'); state.cart = []; state.focus = null; state.sector = null; lookMode = false; buildPickMesh(null); go('ring'); };
+    renderSuccess();
   }, 1300);
+}
+function renderSuccess() {
+  const o = state.order;
+  sheet.innerHTML = `<div class="okbadge">${icon('check', 22, 2.4)}</div><h2>${t('going')}</h2><p class="sub">${t('orderLine', { o: o.id, t: fmt(o.total), n: esc(o.name), e: esc(o.email) })}</p>
+    <div class="tickets">${o.tickets.map((c, k) => { const sec = sectors[c.sector]; return `
+      <div class="ticket"><div class="l"><img src="${c.shot}" alt="" />
+        <h4>${t('kairat')} – ${t('astana')}</h4><p>${t('league')} · ${t('date')}</p>
+        <div class="kv"><div><small>${t('kSector')}</small><b>${sec.name}</b></div><div><small>${t('kRow')}</small><b>${c.row}</b></div><div><small>${t('kSeat')}</small><b>${c.num}</b></div><div><small>${t('kStand')}</small><b>${standShort(sec.ring)}</b></div></div></div>
+        <div class="r"><canvas data-qr="${o.id}-${c.i}" width="29" height="29"></canvas><small>${o.id}-${k + 1}<br/>${t('demoTicket')}</small></div></div>`; }).join('')}</div>
+    <button class="btn gold" data-glass="gold" id="again">${t('bookMore')}</button>`;
+  sheet.querySelectorAll('canvas[data-qr]').forEach(drawQR);
+  document.getElementById('again').onclick = () => { modal.classList.remove('show'); state.order = null; state.cart = []; state.focus = null; state.sector = null; lookMode = false; buildPickMesh(null); go('ring'); };
 }
 function drawQR(c) {
   const g = c.getContext('2d'), N = 29; let h = 0; for (const ch of c.dataset.qr) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
@@ -2022,6 +2221,7 @@ addEventListener('resize', onResize);
 addEventListener('orientationchange', () => setTimeout(onResize, 250));
 if (window.visualViewport) visualViewport.addEventListener('resize', onResize);
 
+renderStatic();
 setTime('day');
 paintAll(); renderPanel();
 camera.position.set(420, 300, 460); controls.update();
