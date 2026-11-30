@@ -314,6 +314,11 @@
     .topbar{left:max(10px, env(safe-area-inset-left));right:max(10px, env(safe-area-inset-right))}
   }
   @media (min-width:346px) and (max-width:400px){ .seatHud .who b,.seatHud .price b{font-size:15.5px} .seatHud .who b i{padding:0 2px} .seatHud{column-gap:10px} }
+  /* wide screens: the bar grows with its text, and the seat column is never narrower than its text */
+  @media (min-width:961px){
+    .seatHud{width:max-content;min-width:720px;max-width:calc(100vw - 28px);grid-template-columns:auto minmax(max-content,1fr) auto auto;column-gap:18px}
+    .seatHud .price b{white-space:nowrap}
+  }
 </style>
 <script type="importmap">
 { "imports": {
