@@ -214,8 +214,6 @@
   .ticket .kv{display:flex;gap:16px;margin-top:10px}
   .ticket .kv small{display:block;font-size:9.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.08em} .ticket .kv b{font-size:15px}
 
-  .disclaimer{position:fixed;right:16px;bottom:5px;margin:0;z-index:3;font-size:10.5px;color:rgba(255,255,255,.62);text-shadow:0 1px 2px rgba(0,0,0,.7);pointer-events:none}
-  @media (max-width:720px){ .disclaimer{left:10px;right:10px;bottom:auto;top:calc(var(--top-h, 76px) + 6px);text-align:center} }
   #loader{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .6s}
   #loader b{font-size:18px} #loader span{color:var(--muted);font-size:13px}
 
@@ -249,8 +247,6 @@
   button{touch-action:manipulation}
   button,.panel,.seatHud,.topbar,.hint{-webkit-user-select:none;user-select:none}
   .grab{display:none}
-  .disclaimer .short{display:none}
-  @media (max-width:720px){ .disclaimer .long{display:none} .disclaimer .short{display:inline} }
   @media (max-width:720px){
     .topbar{top:max(10px, env(safe-area-inset-top));left:max(10px, env(safe-area-inset-left));right:max(10px, env(safe-area-inset-right))}
     .tod button{width:42px;height:40px} .tod .thumb{width:42px;height:40px}
@@ -264,7 +260,7 @@
     .iconbtn{width:40px;height:40px}
     .btn{padding:14px 18px}
     .back{padding:8px 10px 8px 6px}
-    .lookchip{top:calc(var(--top-h, 76px) + 30px);bottom:auto;white-space:nowrap}
+    .lookchip{top:calc(var(--top-h, 76px) + 12px);bottom:auto;white-space:nowrap}
     .seatHud{bottom:calc(10px + env(safe-area-inset-bottom))}
     input{font-size:16px}
     .modal{padding:0 0 env(safe-area-inset-bottom);align-items:flex-end}
@@ -278,7 +274,7 @@
     .tod button,.tod .thumb{width:38px}
   }
   @media (max-height:520px) and (orientation:landscape){
-    .match .eyebrow,.disclaimer{display:none}
+    .match .eyebrow{display:none}
     .panel{width:320px;padding:16px}
     .seatHud{bottom:8px}
   }
@@ -354,7 +350,6 @@
 <div class="hint glass chip" id="hint" data-glass="bar"></div>
 <div class="lookchip glass chip" id="eyebadge" data-glass="bar"></div>
 <div class="seatHud glass" id="seatHud" data-glass="bar"></div>
-<p class="disclaimer"><span class="long">Unofficial concept demo · not affiliated with FC Kairat, FC Astana or Almaty Central Stadium · no tickets are sold</span><span class="short">Unofficial demo · not affiliated · no tickets sold</span></p>
 <div class="modal" id="modal"><div class="sheet glass" id="sheet" data-glass="sheet"></div></div>
 
 <script type="module">
@@ -385,7 +380,6 @@ const I18N = {
     _name: 'English', _code: 'EN', _locale: 'en-US',
     stadium: 'Almaty Central Stadium', kairat: 'Kairat', astana: 'Astana', league: 'Premier League · Round 26', date: 'Sun, 26 Oct 2025',
     title: 'Almaty Central Stadium — 3D Seat Booking (Concept Demo)', loading: 'Building the stadium…',
-    disclaimer: 'Unofficial concept demo · not affiliated with FC Kairat, FC Astana or Almaty Central Stadium · no tickets are sold', disclaimerShort: 'Unofficial demo · not affiliated · no tickets sold',
     day: 'Day', sunset: 'Sunset', night: 'Night (floodlights on)', timeOfDay: 'Time of day', language: 'Language',
     st_ring: 'Stand', st_sector: 'Sector', st_seat: 'Seat', st_view: 'Seat view', st_pay: 'Checkout', stepOf: 'Step {n} of 4',
     chooseStand: 'Choose a stand', standSubTouch: 'One open oval bowl around the athletics track. Tap a stand below or in the stadium.', standSubMouse: 'One open oval bowl around the athletics track. Hover a stand to see it in the stadium.',
@@ -420,7 +414,6 @@ const I18N = {
     _name: 'Русский', _code: 'RU', _locale: 'ru-RU',
     stadium: 'Центральный стадион Алматы', kairat: 'Кайрат', astana: 'Астана', league: 'Премьер-лига · 26 тур', date: 'Вс, 26 окт 2025',
     title: 'Центральный стадион Алматы — 3D-выбор мест (демо)', loading: 'Строим стадион…',
-    disclaimer: 'Неофициальное демо · не связано с ФК «Кайрат», ФК «Астана» и Центральным стадионом · билеты не продаются', disclaimerShort: 'Неофициальное демо · билеты не продаются',
     day: 'День', sunset: 'Закат', night: 'Ночь (прожекторы включены)', timeOfDay: 'Время суток', language: 'Язык',
     st_ring: 'Трибуна', st_sector: 'Сектор', st_seat: 'Место', st_view: 'Вид с места', st_pay: 'Оформление', stepOf: 'Шаг {n} из 4',
     chooseStand: 'Выберите трибуну', standSubTouch: 'Открытая овальная чаша вокруг беговой дорожки. Нажмите на трибуну ниже или на стадионе.', standSubMouse: 'Открытая овальная чаша вокруг беговой дорожки. Наведите на трибуну, чтобы увидеть её на стадионе.',
@@ -455,7 +448,6 @@ const I18N = {
     _name: 'Қазақша', _code: 'KZ', _locale: 'ru-RU',   // ru-RU grouping ("5 000") matches Kazakh usage
     stadium: 'Алматы Орталық стадионы', kairat: 'Қайрат', astana: 'Астана', league: 'Премьер-лига · 26-тур', date: 'Жс, 26 қазан 2025',
     title: 'Алматы Орталық стадионы — 3D орын таңдау (демо)', loading: 'Стадион салынуда…',
-    disclaimer: 'Бейресми демо · «Қайрат», «Астана» ФК және Орталық стадионмен байланысы жоқ · билет сатылмайды', disclaimerShort: 'Бейресми демо · билет сатылмайды',
     day: 'Күндіз', sunset: 'Күн батуы', night: 'Түн (прожекторлар қосулы)', timeOfDay: 'Тәулік уақыты', language: 'Тіл',
     st_ring: 'Трибуна', st_sector: 'Сектор', st_seat: 'Орын', st_view: 'Орыннан көрініс', st_pay: 'Рәсімдеу', stepOf: '{n}-қадам / 4',
     chooseStand: 'Трибунаны таңдаңыз', standSubTouch: 'Жүгіру жолын қоршаған ашық сопақ шара. Төмендегі немесе стадиондағы трибунаны түртіңіз.', standSubMouse: 'Жүгіру жолын қоршаған ашық сопақ шара. Трибунаны стадионнан көру үшін меңзерді апарыңыз.',
@@ -1852,7 +1844,7 @@ function renderHud() {
       <button class="btn gold" data-glass="gold" data-action="checkout" ${state.cart.length ? '' : 'disabled'}>${t('checkout')}<span class="amt tabnum">${fmt(cartTotal())}</span></button>
     </div>`;
 }
-/* static texts: header, switches, hints, disclaimer, loader, document title */
+/* static texts: header, switches, hints, document title */
 function renderStatic() {
   document.documentElement.lang = LANG; document.title = t('title');
   document.getElementById('match').innerHTML = `<div class="crest">${CREST}</div>
@@ -1862,7 +1854,6 @@ function renderStatic() {
   const tod = document.getElementById('tod'); tod.setAttribute('aria-label', t('timeOfDay'));
   tod.querySelectorAll('button').forEach(b => { const k = b.dataset.tod; b.title = t(k); b.setAttribute('aria-label', t(k)); });
   eyebadge.innerHTML = `${icon('move', 15)}<span>${TOUCH_UI ? t('lookTouch') : t('lookMouse')}</span>`;
-  document.querySelector('.disclaimer').innerHTML = `<span class="long">${t('disclaimer')}</span><span class="short">${t('disclaimerShort')}</span>`;
   const lb = document.getElementById('langBtn');
   lb.innerHTML = `${icon('globe', 16)}<span>${I18N[LANG]._code}</span>`; lb.title = t('language'); lb.setAttribute('aria-label', t('language'));
   document.getElementById('langMenu').innerHTML = Object.keys(I18N).map(k => `<button role="menuitemradio" aria-checked="${k === LANG}" data-lang="${k}" class="${k === LANG ? 'on' : ''}"><span>${I18N[k]._name}</span><small>${I18N[k]._code}</small></button>`).join('');
