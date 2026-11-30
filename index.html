@@ -70,7 +70,7 @@
   .eyebrow{display:block;font-size:10.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
   .teams{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;letter-spacing:-.01em;margin:3px 0 5px;white-space:nowrap}
   .teams .vs{font-size:11px;font-weight:600;color:var(--faint);letter-spacing:.06em}
-  .kit{width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.15)}
+  .kit{flex:none;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.15)}
   .meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}
   .meta span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 
@@ -244,7 +244,9 @@
   }
   /* ---------- Touch + phone ---------- */
   *{-webkit-tap-highlight-color:transparent}
+  html,body{overscroll-behavior:none}
   canvas#scene{touch-action:none}
+  button{touch-action:manipulation}
   button,.panel,.seatHud,.topbar,.hint{-webkit-user-select:none;user-select:none}
   .grab{display:none}
   .disclaimer .short{display:none}
@@ -280,6 +282,42 @@
     .panel{width:320px;padding:16px}
     .seatHud{bottom:8px}
   }
+  /* ---------- Seat bar: never let the buttons or the price run off screen ---------- */
+  .seatHud .who .eyebrow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media (min-width:721px) and (max-width:960px){
+    .seatHud{gap:10px;width:calc(100vw - 20px)}
+    .seatHud .who b,.seatHud .price b{font-size:15px}
+    .seatHud .who b i{padding:0 2px}
+    .seatHud .acts{gap:6px}
+    .seatHud .btn{padding:12px 13px;font-size:13px;gap:7px}
+    .seatHud .addmore .lbl{display:none}
+  }
+  @media (max-width:480px){
+    .seatHud .acts{display:flex;flex-wrap:wrap}
+    .seatHud .acts .btn{flex:1 1 0;min-width:0;padding:12px 10px}
+    .seatHud .acts .btn.gold{flex:1 0 100%}
+    .seatHud .addmore .lbl{display:inline}
+  }
+  /* narrow phones: the match text needs the room more than the crest does */
+  @media (max-width:420px){
+    .match{padding:10px 14px} .match .crest{display:none}
+    .teams{font-size:14px;gap:6px} .meta{font-size:11px}
+  }
+  @media (max-width:345px){
+    .match{padding:9px 11px} .meta .ic{display:none} .teams{font-size:12px;gap:4px} .teams .vs{font-size:9px} .kit{width:7px;height:7px} .meta{font-size:10px}
+    .seatHud{gap:10px 8px;padding:10px} .seatHud .iconbtn.lg{width:40px;height:40px}
+    .seatHud .who b,.seatHud .price b{font-size:14px} .seatHud .who b i{padding:0 1px} .seatHud .price{padding-right:2px}
+    .seatHud .acts .btn{font-size:13px;gap:6px;padding:12px 6px}
+  }
+  @media (max-height:520px) and (orientation:landscape){
+    .right{flex-direction:row;align-items:stretch} .lang{height:auto}
+    .panel,.panel.collapsed{top:calc(var(--top-h, 70px) + 8px);bottom:calc(8px + env(safe-area-inset-bottom));left:max(10px, env(safe-area-inset-left));right:auto;width:min(320px, 46vw);height:auto;overflow:auto;padding:14px}
+    .panel.hidden{transform:translateX(-120%)}
+    .grab{display:none}
+    .cartbar{position:static}
+    .topbar{left:max(10px, env(safe-area-inset-left));right:max(10px, env(safe-area-inset-right))}
+  }
+  @media (min-width:346px) and (max-width:400px){ .seatHud .who b,.seatHud .price b{font-size:15.5px} .seatHud .who b i{padding:0 2px} .seatHud{column-gap:10px} }
 </style>
 <script type="importmap">
 { "imports": {
@@ -510,7 +548,7 @@ const IS_PHONE = matchMedia('(pointer: coarse)').matches || Math.min(screen.widt
 const LOW = QP ? QP === 'low' : IS_PHONE;
 const Q = {
   low: LOW,
-  pr: Math.min(devicePixelRatio, LOW ? 1.35 : 1.75), prMin: LOW ? .7 : 1,
+  pr: Math.min(devicePixelRatio, LOW ? 1.35 : 1.75), prMin: LOW ? .9 : 1,
   aa: !LOW || devicePixelRatio < 2,
   shadow: LOW ? 1024 : 4096, spotShadows: !LOW, cityShadow: !LOW, bloomDay: !LOW,
   pitch: LOW ? 1024 : 2048, crowdLite: LOW, playerLite: LOW, mountainSeg: LOW ? [80, 130] : [160, 260],
@@ -534,7 +572,7 @@ scene.fog = new THREE.Fog(0xcfd9e3, 700, 4200);
 
 /* Physical sky (Preetham) + a night backdrop with stars. The sky also
  * feeds image-based lighting through a PMREM environment map. */
-const sky = new Sky(); sky.scale.setScalar(9000); scene.add(sky);
+const sky = new Sky(); sky.scale.setScalar(9000); sky.renderOrder = -100; scene.add(sky);   // always behind the ground layers
 const envSky = new Sky(); envSky.scale.setScalar(500);
 const envScene = new THREE.Scene(); envScene.add(envSky);
 const pmrem = new THREE.PMREMGenerator(renderer);
@@ -559,7 +597,8 @@ const stars = (() => {
 const moon = new THREE.Mesh(new THREE.SphereGeometry(70, 24, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 2.2, 2.0), fog: false }));
 moon.visible = false; scene.add(moon);
 
-const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 20000);
+const NEAR_SEAT = .25, NEAR_ORBIT = 1;   // close-up in a seat, farther out when orbiting: keeps depth precise
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, NEAR_ORBIT, 12000);
 // keep the horizontal view wide enough in portrait: convert a landscape vertical FOV to the current aspect
 function fitFov(v) {
   const a = innerWidth / innerHeight; if (a >= 1.2) return v;
@@ -663,8 +702,8 @@ class LiquidGlassPass extends Pass {
             float d = sdRR(p, hb, rad);
             if (d > 0.0) {
               // contact line + soft ambient shadow, heavier below the slab
-              float below = smoothstep(hb.y * 0.6, -hb.y, p.y);
-              shade = max(shade, alpha * (D.w * exp(-d / (16.0 * uDpr)) * (0.35 + 0.65 * below) + 0.22 * smoothstep(1.2 * uDpr, 0.0, d)));
+              float below = 1.0 - smoothstep(-hb.y, hb.y * 0.6, p.y);
+              shade = max(shade, alpha * (D.w * exp(-d / (16.0 * uDpr)) * (0.35 + 0.65 * below) + 0.22 * (1.0 - smoothstep(0.0, 1.2 * uDpr, d))));
               continue;
             }
             vec2 n = normalize(vec2(sdRR(p + vec2(1.0, 0.0), hb, rad) - sdRR(p - vec2(1.0, 0.0), hb, rad),
@@ -684,11 +723,11 @@ class LiquidGlassPass extends Pass {
             vec3 V = vec3(0.0, 0.0, 1.0);
             float s1 = pow(max(dot(reflect(-normalize(vec3(-0.5, 0.75, 0.42)), N), V), 0.0), 48.0);
             float s2 = pow(max(dot(reflect(-normalize(vec3(0.55, -0.7, 0.42)), N), V), 0.0), 48.0) * 0.4;
-            float fres = pow(1.0 - N.z, 3.0);
+            float fres = pow(max(1.0 - N.z, 0.0), 3.0);
             vec3 env = texture2D(tBlur, clamp((px - n * 48.0 * uDpr) / uRes, 0.001, 0.999)).rgb;
             g = mix(g, satur(env, 1.4) * 1.35 + 0.05, fres * 0.45);
             g += vec3(s1 + s2) * 0.85;
-            g += smoothstep(1.3 * uDpr, 0.0, abs(d + 1.1 * uDpr)) * 0.16 * (0.6 + 0.4 * max(0.0, dot(n, normalize(vec2(-0.5, 0.8)))));
+            g += (1.0 - smoothstep(0.0, 1.3 * uDpr, abs(d + 1.1 * uDpr))) * 0.16 * (0.6 + 0.4 * max(0.0, dot(n, normalize(vec2(-0.5, 0.8)))));
             float aa = clamp(-d / uDpr, 0.0, 1.0);
             col = mix(col, g, alpha * aa);
           }
@@ -748,7 +787,7 @@ const NIGHT = { lamps: [], spots: [], cones: [], glow: [], cityU: { value: 0 }, 
 // small procedural noise texture used to break up flat surfaces
 function noiseTexture(size, base, amp, repeat) {
   const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d');
-  const img = g.createImageData(size, size), col = new THREE.Color(base);
+  const img = g.createImageData(size, size), col = new THREE.Color(base).getRGB({}, THREE.SRGBColorSpace);
   for (let i = 0; i < size * size; i++) {
     const n = (Math.random() - .5) * amp + (Math.random() < .02 ? -amp : 0);
     img.data[i * 4] = THREE.MathUtils.clamp(col.r * 255 + n, 0, 255);
@@ -922,21 +961,25 @@ function pitchTexture() {
   g.putImageData(img, 0, 0);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
+// The ground, track and pitch are only centimetres apart: too close for the depth buffer
+// to separate from a distance, which made the pitch flash dark. They are drawn first, in a
+// fixed order and without writing depth, so they can never fight each other.
+const groundLayer = (mesh, order) => { mesh.renderOrder = order; mesh.material.depthWrite = false; mesh.receiveShadow = true; scene.add(mesh); return mesh; };
 {
   const pitch = new THREE.Mesh(new THREE.PlaneGeometry(112, 74), new THREE.MeshStandardMaterial({ map: pitchTexture(), roughness: .95 }));
-  pitch.rotation.x = -Math.PI / 2; pitch.position.y = 0.07; pitch.receiveShadow = true; scene.add(pitch);
+  pitch.rotation.x = -Math.PI / 2; pitch.position.y = 0.07; groundLayer(pitch, -10);
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000), new THREE.MeshStandardMaterial({ map: noiseTexture(256, '#6f7a58', 40, 900), roughness: 1 }));
-  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+  ground.rotation.x = -Math.PI / 2; groundLayer(ground, -20);
   // infield segments (D areas) and track are blue, as at the real stadium
-  const flat = (a, b, y, mat) => { const m = new THREE.Mesh(sweep([[a, y], [b, y]], 0, 1, 360, 1, false), mat); m.receiveShadow = true; scene.add(m); };
+  const flat = (a, b, y, mat, order = -18) => groundLayer(new THREE.Mesh(sweep([[a, y], [b, y]], 0, 1, 360, 1, false), mat), order);
   {
     const sh = new THREE.Shape(); for (let k = 0; k <= 400; k++) { const q = P(k / 400, -11.3); k ? sh.lineTo(q.x, -q.z) : sh.moveTo(q.x, -q.z); }
     const inf = new THREE.Mesh(new THREE.ShapeGeometry(sh, 1), new THREE.MeshStandardMaterial({ color: 0x4a78b5, roughness: .9 }));
-    inf.rotation.x = -Math.PI / 2; inf.position.y = .02; inf.receiveShadow = true; scene.add(inf);
+    inf.rotation.x = -Math.PI / 2; inf.position.y = .02; groundLayer(inf, -19);
   }
   flat(-11.3, -1.5, .025, new THREE.MeshStandardMaterial({ map: (() => { const t = noiseTexture(128, '#3563ad', 34, 1); t.repeat.set(160, 4); return t; })(), roughness: .85 }));
   const laneMat = new THREE.MeshBasicMaterial({ color: 0xe8eef7 });
-  for (let k = 0; k <= 8; k++) { const d = -11.3 + k * 1.22; flat(d - .03, d + .03, .035, laneMat); }
+  for (let k = 0; k <= 8; k++) { const d = -11.3 + k * 1.22; flat(d - .03, d + .03, .035, laneMat, -17); }
   flat(-1.5, 0.5, .025, new THREE.MeshStandardMaterial({ color: 0x3b4a63, roughness: .95 }));
   flat(BOWL.dBack + .3, BOWL.dBack + 26, .04, new THREE.MeshStandardMaterial({ map: (() => { const t = noiseTexture(128, '#b9b3a6', 30, 1); t.repeat.set(220, 6); return t; })(), roughness: 1 }));
 }
@@ -992,7 +1035,7 @@ const o3 = new THREE.Object3D();
   const et = new THREE.CanvasTexture(ec); et.wrapS = THREE.RepeatWrapping; et.colorSpace = THREE.SRGBColorSpace;
   const facadeMat = new THREE.MeshStandardMaterial({ map: ft, emissiveMap: et, emissive: 0x000000, roughness: .85, side: THREE.DoubleSide });
   NIGHT.facade = facadeMat;
-  const facade = new THREE.Mesh(sweep([[dB, 0], [dB, hT]], 0, 1, 480, 140, false), facadeMat);
+  const facade = new THREE.Mesh(sweep([[dB + .06, 0], [dB + .06, hT]], 0, 1, 480, 140, false), facadeMat);   // just outside the parapet, not on the same plane
   facade.castShadow = facade.receiveShadow = true; scene.add(facade);
   scene.add(new THREE.Mesh(sweep([[dB - .2, hT], [dB + .5, hT], [dB + .5, hT - .5]], 0, 1, 480, 1, false), concrete));   // cornice
   // railing fence on top of the parapet
@@ -1559,7 +1602,7 @@ function updateMatch(dt, t) {
  * (trousers, shoes, shaped torso, arms, head, hair or cap, scarf).
  * Some fans cheer with arms up, ultras behind the north goal bounce,
  * everyone else shifts slightly. Motion runs in the vertex shader. */
-const CROWD_T = { value: 0 };
+const CROWD_T = { value: 0 }, CROWD_EYE = { value: new THREE.Vector4(0, 0, 0, 0) };   // eye position, w = 1 in seat view
 const crowd = (() => {
   const sold = seats.filter(s => s.sold), N = sold.length;
   const lat = (pts, seg) => lathe(pts, seg);
@@ -1604,10 +1647,11 @@ const crowd = (() => {
   const cheerMat = (params) => {
     const m = new THREE.MeshStandardMaterial(params);
     m.onBeforeCompile = sh => {
-      sh.uniforms.uT = CROWD_T;
+      sh.uniforms.uT = CROWD_T; sh.uniforms.uEye = CROWD_EYE;
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nattribute vec4 aCheer;\nuniform float uT;')
+        .replace('#include <common>', '#include <common>\nattribute vec4 aCheer;\nuniform float uT;\nuniform vec4 uEye;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
+          if (uEye.w > 0.5 && abs(position.x) > 0.15 && distance(instanceMatrix[3].xyz, uEye.xyz) < 8.0) transformed.y = min(transformed.y, 1.0);
           float cw = sin(uT * aCheer.z + aCheer.x);
           transformed.y += aCheer.y * max(0.0, cw);
           transformed.x += aCheer.w * cw * 0.08 * smoothstep(1.0, 1.5, position.y);`);
@@ -1672,8 +1716,8 @@ let flight = null, lookMode = false;
 const look = { pos: new THREE.Vector3(), yaw: 0, pitch: 0, baseYaw: 0, basePitch: 0 };
 let startTargetOverride = null;
 function flyTo(pos, target, dur = 1.6, done) {
-  const t0 = startTargetOverride || currentTarget().clone(); startTargetOverride = null;
-  flight = { p0: camera.position.clone(), t0, p1: pos.clone(), t1: target.clone(), t: 0, dur, done };
+  const fromLook = !!startTargetOverride, t0 = startTargetOverride || currentTarget().clone(); startTargetOverride = null;
+  flight = { fromLook, p0: camera.position.clone(), t0, p1: pos.clone(), t1: target.clone(), t: 0, dur, done };
   controls.enabled = false;
 }
 function currentTarget() {
@@ -1733,7 +1777,7 @@ const legendChip = k => `<span><i class="dot" style="background:${CATS[k].color}
 // a compact "your tickets" bar so checkout stays reachable from every step
 const cartBar = () => state.cart.length ? `<div class="cartbar">
     <div><small>${t('yourTickets')}</small><b class="tabnum">${t('seatsInCart', { n: state.cart.length, m: MAX_SEATS })} · ${fmt(cartTotal())}</b></div>
-    <button class="btn gold" data-glass="gold" data-action="checkout">${icon('ticket', 17)}${t('checkout')}</button></div>` : '';
+    <button class="btn gold" data-action="checkout">${icon('ticket', 17)}${t('checkout')}</button></div>` : '';
 
 function renderPanel() {
   renderSteps();
@@ -1779,10 +1823,11 @@ function renderPanel() {
         <button class="iconbtn" data-remove="${c.i}" title="${t('remove')}" aria-label="${t('remove')}">${icon('x', 16)}</button></div>`).join('')}</div>`
         : `<div class="empty">${icon('cursor', 16)}${TOUCH_UI ? t('emptyTouch') : t('emptyMouse')}</div>`}
       <div class="total"><span>${t('total')}</span><b class="tabnum">${fmt(cartTotal())}</b></div>
-      <button class="btn gold" data-glass="gold" data-action="checkout" ${state.cart.length ? '' : 'disabled'}>${icon('ticket', 18)}${t('checkout')}</button>
+      <button class="btn gold" data-action="checkout" ${state.cart.length ? '' : 'disabled'}>${icon('ticket', 18)}${t('checkout')}</button>
       <p class="note">${icon('info', 14)}<span>${t('limitNote', { n: MAX_SEATS })}</span></p>`;
   }
   if (stepChanged) panel.scrollTop = 0;
+  panel.querySelectorAll('.grab').forEach(g => g.remove());   // seat view and checkout keep the old content, so never stack handles
   panel.insertAdjacentHTML('afterbegin', `<button class="grab" data-action="sheet" aria-label="${state.sheetCollapsed ? t('expand') : t('collapse')}"><i></i></button>`);
   renderHud();
 }
@@ -1798,7 +1843,7 @@ function renderHud() {
   if (!state.focus) return;
   const f = state.focus, sec = sectors[f.sector], inCart = state.cart.includes(f), full = state.cart.length >= MAX_SEATS;
   hud.innerHTML = `<button class="iconbtn lg" data-glass="button" data-go="seat" title="${t('backToSector')}" aria-label="${t('backToSector')}">${icon('back', 20)}</button>
-    <div class="who"><span class="eyebrow">${t('sectorN', { n: sec.name })} · ${standName(sec.ring)}</span><b class="tabnum">${t('rowSlashSeat', { r: f.row, s: f.num })}</b></div>
+    <div class="who"><span class="eyebrow">${t('sectorN', { n: sec.name })} · ${standShort(sec.ring)}</span><b class="tabnum">${t('rowSlashSeat', { r: f.row, s: f.num })}</b></div>
     <div class="price"><span class="eyebrow">${t('price')}</span><b class="tabnum">${fmt(f.price)}</b></div>
     <div class="acts">
       ${inCart ? `<button class="btn ghost" data-glass="button" data-remove="${f.i}" title="${t('removeFromOrder')}">${icon('check', 17)}${t('added')}</button>`
@@ -2049,12 +2094,13 @@ panel.addEventListener('mouseleave', () => { if (state.hover && (state.step === 
  * ------------------------------------------------------------------ */
 const modal = document.getElementById('modal'), sheet = document.getElementById('sheet');
 function snapshotFrom(seat) {
-  const saved = { p: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov, a: camera.aspect };
+  const saved = { p: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov, near: camera.near };
   const eye = new THREE.Vector3(seat.x - seat.nx * .05, seat.y + 1.18, seat.z - seat.nz * .05);
-  camera.position.copy(eye); camera.lookAt(0, 0, 0); camera.fov = fitFov(55); camera.aspect = innerWidth / innerHeight; camera.clearViewOffset(); camera.updateProjectionMatrix();
+  camera.position.copy(eye); camera.lookAt(0, 0, 0); camera.near = NEAR_SEAT; camera.fov = fitFov(55); camera.aspect = innerWidth / innerHeight; camera.clearViewOffset(); camera.updateProjectionMatrix();
+  CROWD_EYE.value.set(eye.x, eye.y, eye.z, 1);
   glassPass.enabled = false; composer.render(); composer.render(); glassPass.enabled = true;
   const url = renderer.domElement.toDataURL('image/jpeg', .82);
-  camera.position.copy(saved.p); camera.quaternion.copy(saved.q); camera.fov = saved.fov; camera.updateProjectionMatrix();
+  camera.position.copy(saved.p); camera.quaternion.copy(saved.q); camera.fov = saved.fov; camera.near = saved.near; camera.updateProjectionMatrix();
   return url;
 }
 function openCheckout() {
@@ -2068,7 +2114,7 @@ function openCheckout() {
 function renderCheckoutSheet() {
   const total = cartTotal(), f = state.focus && state.cart.includes(state.focus) ? state.focus : state.cart[0];
   const keep = { nm: document.getElementById('nm')?.value || '', em: document.getElementById('em')?.value || '' };
-  sheet.innerHTML = `<div class="sheet-h"><div><span class="eyebrow">${t('stepOf', { n: 4 })}</span><h2>${t('checkoutTitle')}</h2></div><button class="iconbtn" data-glass="button" id="closePay" aria-label="${t('close')}">${icon('x', 16)}</button></div>
+  sheet.innerHTML = `<div class="sheet-h"><div><span class="eyebrow">${t('stepOf', { n: 4 })}</span><h2>${t('checkoutTitle')}</h2></div><button class="iconbtn" id="closePay" aria-label="${t('close')}">${icon('x', 16)}</button></div>
     <p class="sub">${t('kairat')} – ${t('astana')} · ${t('league')} · ${t('date')} · ${t('stadium')}</p>
     <div class="cols">
       <div>
@@ -2081,8 +2127,8 @@ function renderCheckoutSheet() {
         <label for="nm">${t('fullName')}</label><input id="nm" required autocomplete="off" placeholder="${t('namePh')}" />
         <label for="em">${t('email')}</label><input id="em" type="email" required autocomplete="off" placeholder="you@example.com" />
         <div class="demo">${icon('lock', 16)}<span>${t('demoNote')}</span></div>
-        <button class="btn gold" data-glass="gold" type="submit">${t('pay')}<span class="amt tabnum">${fmt(total)}</span></button>
-        <button class="btn ghost" data-glass="button" type="button" id="cancelPay">${icon('back', 16)}${t('backToSeats')}</button>
+        <button class="btn gold" type="submit">${t('pay')}<span class="amt tabnum">${fmt(total)}</span></button>
+        <button class="btn ghost" type="button" id="cancelPay">${icon('back', 16)}${t('backToSeats')}</button>
         <p class="note">${icon('info', 14)}<span>${t('officialNote')}</span></p>
       </form>
     </div>`;
@@ -2107,9 +2153,9 @@ function renderSuccess() {
         <h4>${t('kairat')} – ${t('astana')}</h4><p>${t('league')} · ${t('date')}</p>
         <div class="kv"><div><small>${t('kSector')}</small><b>${sec.name}</b></div><div><small>${t('kRow')}</small><b>${c.row}</b></div><div><small>${t('kSeat')}</small><b>${c.num}</b></div><div><small>${t('kStand')}</small><b>${standShort(sec.ring)}</b></div></div></div>
         <div class="r"><canvas data-qr="${o.id}-${c.i}" width="29" height="29"></canvas><small>${o.id}-${k + 1}<br/>${t('demoTicket')}</small></div></div>`; }).join('')}</div>
-    <button class="btn gold" data-glass="gold" id="again">${t('bookMore')}</button>`;
+    <button class="btn gold" id="again">${t('bookMore')}</button>`;
   sheet.querySelectorAll('canvas[data-qr]').forEach(drawQR);
-  document.getElementById('again').onclick = () => { modal.classList.remove('show'); state.order = null; state.cart = []; state.focus = null; state.sector = null; lookMode = false; buildPickMesh(null); go('ring'); };
+  document.getElementById('again').onclick = () => { modal.classList.remove('show'); state.order = null; state.cart = []; state.focus = null; state.sector = null; buildPickMesh(null); go('ring'); };
 }
 function drawQR(c) {
   const g = c.getContext('2d'), N = 29; let h = 0; for (const ch of c.dataset.qr) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
@@ -2184,39 +2230,63 @@ function tick() {
   if (NIGHT.cones[0] && NIGHT.cones[0].visible !== beams) NIGHT.cones.forEach(c => { c.visible = beams; });
   const wantPick = (state.step === 'seat') ? state.sector : null;
   if (wantPick !== activeSeatSector) buildPickMesh(wantPick);
-  updateViewOffset(dt);
   adaptResolution(raw);
+  applySize();
+  updateClip();
+  CROWD_EYE.value.set(look.pos.x, look.pos.y, look.pos.z, lookMode ? 1 : 0);
+  updateViewOffset(dt);
   updateGlass();
   composer.render();
   requestAnimationFrame(tick);
 }
 // On phones the panel is a bottom sheet: shift the projection so the stadium sits in the visible area above it.
-let viewOff = 0;
+let viewOff = 0, viewOffX = 0;
 function updateViewOffset(dt) {
-  const phone = innerWidth <= 720, r = panel.getBoundingClientRect();
-  const target = phone && !panel.classList.contains('hidden') && !lookMode ? Math.max(0, innerHeight - r.top) * .5 : 0;
-  viewOff = lerp(viewOff, target, 1 - Math.exp(-dt * 8));
-  if (viewOff > .5) camera.setViewOffset(innerWidth, innerHeight, 0, viewOff, innerWidth, innerHeight);
+  const open = !panel.classList.contains('hidden') && !lookMode, r = panel.getBoundingClientRect();
+  const side = innerHeight <= 520 && innerWidth > innerHeight, sheetMode = innerWidth <= 720 && !side, k = 1 - Math.exp(-dt * 8);
+  viewOff = lerp(viewOff, open && sheetMode ? Math.max(0, innerHeight - r.top) * .5 : 0, k);
+  viewOffX = lerp(viewOffX, open && side ? -Math.max(0, r.right) * .5 : 0, k);
+  if (viewOff > .5 || viewOffX < -.5) camera.setViewOffset(innerWidth, innerHeight, viewOffX, viewOff, innerWidth, innerHeight);
   else if (camera.view && camera.view.enabled) camera.clearViewOffset();
 }
 // Dynamic resolution: lower the pixel ratio when frames are slow, raise it again when there is headroom.
-let perf = { acc: 0, n: 0, t: 0, warm: 0 }, curPR = Q.pr;
+let perf = { acc: 0, n: 0, t: 0, warm: 0, good: 0, ups: 0 }, curPR = Q.pr;
 function adaptResolution(raw) {
   if (!Q.adaptive || document.hidden || raw > .5) return;
   if ((perf.warm += raw) < 3) return;          // let loading settle first
   perf.acc += raw; perf.n++; perf.t += raw; if (perf.t < 1.2) return;
   const ms = perf.acc / perf.n * 1000; perf.acc = perf.n = perf.t = 0;
-  let np = curPR;
-  if (ms > 26 && curPR > Q.prMin) np = Math.max(Q.prMin, +(curPR - .15).toFixed(2));
-  else if (ms < 14 && curPR < Q.pr) np = Math.min(Q.pr, +(curPR + .1).toFixed(2));
-  if (np !== curPR) { curPR = np; renderer.setPixelRatio(np); composer.setPixelRatio(np); onResize(); }
+  // drop quickly; climb back only after ~5 s of headroom and at most twice, so quality never see-saws
+  if (ms > 26) { perf.good = 0; curPR = Math.max(Q.prMin, +(curPR - .15).toFixed(2)); }
+  else if (ms < 14 && curPR < Q.pr && perf.ups < 2) { if (++perf.good >= 4) { perf.good = 0; perf.ups++; curPR = Math.min(Q.pr, +(curPR + .15).toFixed(2)); } }
+  else perf.good = 0;
 }
-function onResize() {
-  camera.aspect = innerWidth / innerHeight;
-  if (!lookMode) camera.fov = fitFov(45);
+// Resizing a canvas clears it. Phones fire many resize events (address bar, keyboard, pinch),
+// so they only set a flag; the new size is applied once, just before the next frame is drawn.
+const sized = { w: innerWidth, h: innerHeight, pr: Q.pr, look: fitFov(55) };
+let sizeDirty = true;
+function onResize() { sizeDirty = true; }
+function applySize() {
+  const prChanged = curPR !== sized.pr;
+  if (!sizeDirty && !prChanged) return;
+  sizeDirty = false;
+  const w = innerWidth, h = innerHeight;
+  if (w < 2 || h < 2) { sizeDirty = true; return; }
+  if (prChanged) { sized.pr = curPR; renderer.setPixelRatio(curPR); composer.setPixelRatio(curPR); }
+  if (w === sized.w && h === sized.h) return;
+  sized.w = w; sized.h = h;
+  renderer.setSize(w, h); composer.setSize(w, h);
+  camera.aspect = w / h;
+  // rotating the phone: refit the view, keeping the zoom chosen in seat view
+  const zoom = camera.fov / sized.look; sized.look = fitFov(55);
+  camera.fov = lookMode ? THREE.MathUtils.clamp(sized.look * zoom, 18, fitFov(75)) : fitFov(45);
   camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
 }
+function updateClip() {
+  const near = lookMode || (flight && flight.fromLook) ? NEAR_SEAT : NEAR_ORBIT;
+  if (camera.near !== near) { camera.near = near; camera.updateProjectionMatrix(); }
+}
+canvas.addEventListener('webglcontextrestored', () => { envRT = null; setTime(state.tod || 'day'); });
 addEventListener('resize', onResize);
 addEventListener('orientationchange', () => setTimeout(onResize, 250));
 if (window.visualViewport) visualViewport.addEventListener('resize', onResize);
